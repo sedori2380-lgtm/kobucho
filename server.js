@@ -220,14 +220,14 @@ app.get('/api/suppliers', (req, res) => {
 });
 
 app.post('/api/suppliers', (req, res) => {
-  const { name, address, notes } = req.body;
-  const r = db.prepare('INSERT INTO suppliers (name, address, notes) VALUES (?, ?, ?)').run(name, address || '', notes || '');
+  const { name, alias, address, notes } = req.body;
+  const r = db.prepare('INSERT INTO suppliers (name, alias, address, notes) VALUES (?, ?, ?, ?)').run(name, alias || '', address || '', notes || '');
   res.json({ id: r.lastInsertRowid });
 });
 
 app.put('/api/suppliers/:id', (req, res) => {
-  const { name, address, notes } = req.body;
-  db.prepare('UPDATE suppliers SET name=?, address=?, notes=? WHERE id=?').run(name, address || '', notes || '', req.params.id);
+  const { name, alias, address, notes } = req.body;
+  db.prepare('UPDATE suppliers SET name=?, alias=?, address=?, notes=? WHERE id=?').run(name, alias || '', address || '', notes || '', req.params.id);
   res.json({ ok: true });
 });
 

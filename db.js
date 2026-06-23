@@ -50,12 +50,14 @@ db.exec(`
 // 既存DBへのカラム追加（初回以降の起動に対応）
 try { db.exec(`ALTER TABLE items ADD COLUMN fee_preset_id INTEGER`) } catch {}
 try { db.exec(`ALTER TABLE items ADD COLUMN shipping_preset_id INTEGER`) } catch {}
+try { db.exec(`ALTER TABLE suppliers ADD COLUMN alias TEXT DEFAULT ''`) } catch {}
 
 // 仕入先マスタ
 db.exec(`
   CREATE TABLE IF NOT EXISTS suppliers (
     id      INTEGER PRIMARY KEY AUTOINCREMENT,
     name    TEXT NOT NULL,
+    alias   TEXT DEFAULT '',
     address TEXT DEFAULT '',
     notes   TEXT DEFAULT ''
   )
@@ -63,12 +65,17 @@ db.exec(`
 
 const supCount = db.prepare('SELECT COUNT(*) as c FROM suppliers').get();
 if (supCount.c === 0) {
-  const ins = db.prepare('INSERT INTO suppliers (name, address) VALUES (?, ?)');
-  ins.run('株式会社エコリング', '〒671-0232 兵庫県姫路市御国野町御着352番地');
-  ins.run('メルカリ株式会社', '〒106-6235 東京都港区六本木6-10-1');
-  ins.run('ヤフー株式会社', '〒102-8282 東京都千代田区紀尾井町1-3');
-  ins.run('リサイクルショップ（その他）', '');
+  const ins = db.prepare('INSERT INTO suppliers (name, alias, address) VALUES (?, ?, ?)');
+  ins.run('株式会社エコリング', 'エコリング', '〒671-0232 兵庫県姫路市御国野町御着352番地');
+  ins.run('メルカリ株式会社', 'メルカリ', '〒106-6235 東京都港区六本木6-10-1');
+  ins.run('ヤフー株式会社', 'ヤフオク', '〒102-8282 東京都千代田区紀尾井町1-3');
+  ins.run('リサイクルショップ（その他）', '', '');
 }
+
+// 既存データにエイリアス付与（初回起動済み環境向け）
+db.prepare(`UPDATE suppliers SET alias='エコリング' WHERE name='株式会社エコリング' AND (alias IS NULL OR alias='')`).run();
+db.prepare(`UPDATE suppliers SET alias='メルカリ' WHERE name='メルカリ株式会社' AND (alias IS NULL OR alias='')`).run();
+db.prepare(`UPDATE suppliers SET alias='ヤフオク' WHERE name='ヤフー株式会社' AND (alias IS NULL OR alias='')`).run();
 
 const insertSettingIfMissing = db.prepare(
   `INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)`
