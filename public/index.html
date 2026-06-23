@@ -82,7 +82,7 @@ header {
   align-items: center;
   justify-content: space-between;
   padding: 0 24px;
-  height: 64px;
+  height: 72px;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
   position: sticky;
@@ -95,30 +95,35 @@ header {
 }
 .logo span { color: var(--accent); }
 
-nav { display: flex; gap: 6px; }
+nav {
+  display: flex;
+  gap: 0;
+  flex: 1;
+  justify-content: center;
+  max-width: 600px;
+}
 .tab-btn {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  padding: 8px 20px;
-  border-radius: 10px;
-  font-size: 13px;
+  gap: 3px;
+  padding: 10px 0;
+  border-radius: 12px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text2);
-  border: 1.5px solid transparent;
+  border: 2px solid transparent;
   background: none;
   transition: all .15s;
-  min-width: 80px;
+  flex: 1;
 }
-.tab-icon { font-size: 18px; line-height: 1; }
-.tab-label { font-size: 12px; }
+.tab-icon { font-size: 22px; line-height: 1; }
+.tab-label { font-size: 13px; font-weight: 600; }
 .tab-btn:hover { background: var(--surface2); color: var(--text); }
 .tab-btn.active {
   background: var(--accent-bg);
   color: var(--accent);
   border-color: var(--accent);
-  font-weight: 700;
 }
 
 .header-right { display: flex; align-items: center; gap: 10px; }
@@ -178,7 +183,7 @@ main { flex: 1; padding: 24px 20px; max-width: 1100px; margin: 0 auto; width: 10
 .badge-draft { background: var(--warn-bg); color: var(--warn); }
 .badge-alert { background: var(--danger-bg); color: var(--danger); }
 
-.form-row { display: grid; gap: 12px; margin-bottom: 12px; }
+.form-row { display: grid; gap: 10px; margin-bottom: 10px; }
 .form-row-2 { grid-template-columns: 1fr 1fr; }
 .form-row-3 { grid-template-columns: 1fr 1fr 1fr; }
 .form-row-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
@@ -219,9 +224,9 @@ tr:hover td { background: var(--surface2); }
 .modal {
   background: var(--surface);
   border-radius: var(--radius);
-  padding: 24px;
-  width: 100%; max-width: 620px;
-  max-height: 90vh; overflow-y: auto;
+  padding: 16px 20px;
+  width: 100%; max-width: 640px;
+  max-height: 92vh; overflow-y: auto;
   box-shadow: 0 8px 32px rgba(0,0,0,.18);
   transform: translateY(8px);
   transition: transform .15s;
@@ -229,7 +234,7 @@ tr:hover td { background: var(--surface2); }
 .modal-overlay.open .modal { transform: translateY(0); }
 .modal-header {
   display: flex; align-items: center; justify-content: space-between;
-  margin-bottom: 20px;
+  margin-bottom: 12px;
 }
 .modal-title { font-size: 16px; font-weight: 700; }
 .modal-close {
@@ -321,8 +326,8 @@ tr:hover td { background: var(--surface2); }
 /* ── FORM SECTIONS ───────────────────────────────── */
 .form-section {
   border-radius: 10px;
-  padding: 14px 16px;
-  margin-bottom: 14px;
+  padding: 10px 14px;
+  margin-bottom: 10px;
 }
 .form-section-title {
   font-size: 11px;
@@ -351,8 +356,10 @@ tr:hover td { background: var(--surface2); }
 /* ── RESPONSIVE ──────────────────────────────────── */
 @media (max-width: 640px) {
   .form-row-2, .form-row-3, .form-row-4 { grid-template-columns: 1fr; }
-  nav { gap: 2px; }
-  .tab-btn { padding: 6px 10px; min-width: unset; }
+  header { padding: 0 8px; }
+  nav { max-width: unset; }
+  .tab-btn { padding: 8px 0; }
+  .tab-icon { font-size: 18px; }
   .tab-label { font-size: 11px; }
   main { padding: 16px 12px; }
 }
@@ -532,25 +539,11 @@ tr:hover td { background: var(--surface2); }
         <h2 style="font-size:18px;font-weight:700;">設定</h2>
       </div>
 
-      <div class="card">
+      <div id="settingsContainer">
+
+      <div class="card" id="ledgerSettingCard">
         <div class="card-title">古物台帳 情報</div>
-        <div class="form-row form-row-2">
-          <div>
-            <label>古物商許可番号</label>
-            <input type="text" id="set_license_no" placeholder="第〇〇〇号">
-          </div>
-          <div>
-            <label>氏名</label>
-            <input type="text" id="set_owner_name" placeholder="山田 太郎">
-          </div>
-        </div>
-        <div class="form-row">
-          <div>
-            <label>住所</label>
-            <input type="text" id="set_owner_address" placeholder="東京都〇〇区〇〇...">
-          </div>
-        </div>
-        <button class="btn btn-primary btn-sm" onclick="saveGeneralSettings()">保存</button>
+        <div id="ledgerSettingSection"></div>
       </div>
 
       <div class="card">
@@ -561,7 +554,7 @@ tr:hover td { background: var(--surface2); }
           <label style="margin:0;">日を超えたら警告バッジを表示</label>
         </div>
         <div style="margin-top:10px;">
-          <button class="btn btn-primary btn-sm" onclick="saveGeneralSettings()">保存</button>
+          <button class="btn btn-primary btn-sm" onclick="saveAlertSettings()">保存</button>
         </div>
       </div>
 
@@ -623,13 +616,7 @@ tr:hover td { background: var(--surface2); }
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-title">テーマ</div>
-        <div style="display:flex;gap:8px;">
-          <button class="btn btn-ghost" onclick="setTheme('light')">☀️ ライト</button>
-          <button class="btn btn-ghost" onclick="setTheme('dark')">🌙 ダーク</button>
-        </div>
-      </div>
+      </div><!-- /settingsContainer -->
     </div>
 
   </main>
@@ -706,10 +693,11 @@ tr:hover td { background: var(--surface2); }
           <datalist id="supplierSuggest"></datalist>
         </div>
       </div>
-      <div class="form-row">
+      <div id="f_address_row" style="display:none;" class="form-row">
         <div>
-          <label>仕入先住所</label>
-          <input type="text" id="f_purchase_from_address" placeholder="仕入先を選ぶと自動入力されます">
+          <label>仕入先住所（自動入力）</label>
+          <input type="text" id="f_purchase_from_address" readonly
+            style="background:var(--surface2);color:var(--text2);font-size:12px;">
         </div>
       </div>
     </div>
@@ -976,32 +964,44 @@ function statusLabel(s) {
 // ── ITEM MODAL ─────────────────────────────────────
 // ── MODAL DATALIST ────────────────────────────────
 function populateDatalist() {
-  // ブランド
   const brandDl = document.getElementById('brandSuggest');
   if (brandDl) brandDl.innerHTML = BRANDS.map(b => `<option value="${b}">`).join('');
-  // 仕入先（正式名 + alias 両方を候補に）
+
   const supDl = document.getElementById('supplierSuggest');
   if (supDl) {
-    supDl.innerHTML = suppliers.flatMap(s => {
-      const opts = [`<option value="${esc(s.name)}">`];
-      if (s.alias) opts.push(`<option value="${esc(s.alias)}">`);
-      return opts;
-    }).join('');
+    const opts = [];
+    suppliers.forEach(s => {
+      opts.push(`<option value="${esc(s.name)}">`);
+      if (s.alias && s.alias.trim()) opts.push(`<option value="${esc(s.alias)}">`);
+    });
+    supDl.innerHTML = opts.join('');
   }
-  // 手数料
+
   const feeDl = document.getElementById('feeSuggest');
   if (feeDl) feeDl.innerHTML = fees.map(f => `<option value="${esc(f.name)}">`).join('');
-  // 送料
+
   const shipDl = document.getElementById('shipSuggest');
-  if (shipDl) shipDl.innerHTML = shippings.map(s => `<option value="${esc(s.name)}">`).join('');
+  if (shipDl) {
+    shipDl.innerHTML = shippings.map(s =>
+      `<option value="${esc(s.name)} ¥${fmt(s.amount)}">`
+    ).join('');
+  }
 }
 
 function onSupplierInput(val) {
+  const addrRow = document.getElementById('f_address_row');
+  if (!val) { addrRow.style.display = 'none'; return; }
   const sup = suppliers.find(s =>
     s.name === val || s.alias === val ||
-    (val.length >= 2 && (s.name.includes(val) || (s.alias && s.alias.includes(val))))
+    s.name.includes(val) || (s.alias && s.alias.includes(val))
   );
-  if (sup) document.getElementById('f_purchase_from_address').value = sup.address || '';
+  if (sup) {
+    document.getElementById('f_purchase_from').value = sup.name;
+    document.getElementById('f_purchase_from_address').value = sup.address || '';
+    addrRow.style.display = sup.address ? 'block' : 'none';
+  } else {
+    addrRow.style.display = 'none';
+  }
 }
 
 function onFeeInput(val) {
@@ -1010,8 +1010,12 @@ function onFeeInput(val) {
 }
 
 function onShipInput(val) {
-  const s = shippings.find(s => s.name === val);
-  document.getElementById('f_shipping_preset_id').value = s ? s.id : '';
+  if (!val) return;
+  const matchFull = shippings.find(s => val === `${s.name} ¥${fmt(s.amount)}`);
+  const matchName = shippings.find(s => s.name === val || s.name.includes(val));
+  const matchAmt  = shippings.find(s => String(s.amount) === val.replace(/[¥,]/g, ''));
+  const found = matchFull || matchName || matchAmt;
+  document.getElementById('f_shipping_preset_id').value = found ? found.id : '';
 }
 
 function openItemModal(id) {
@@ -1029,6 +1033,7 @@ function openItemModal(id) {
     document.getElementById('f_purchase_price').value = '';
     document.getElementById('f_purchase_from').value = '';
     document.getElementById('f_purchase_from_address').value = '';
+    document.getElementById('f_address_row').style.display = 'none';
     document.getElementById('f_fee_name').value = '';
     document.getElementById('f_fee_preset_id').value = '';
     document.getElementById('f_ship_name').value = '';
@@ -1050,11 +1055,13 @@ function openItemModal(id) {
     document.getElementById('f_purchase_price').value = it.purchase_price;
     document.getElementById('f_purchase_from').value = it.purchase_from || '';
     document.getElementById('f_purchase_from_address').value = it.purchase_from_address || '';
+    const addrRow = document.getElementById('f_address_row');
+    addrRow.style.display = it.purchase_from_address ? 'block' : 'none';
     const fee  = fees.find(f => f.id === it.fee_preset_id);
     const ship = shippings.find(s => s.id === it.shipping_preset_id);
     document.getElementById('f_fee_name').value  = fee  ? fee.name  : '';
     document.getElementById('f_fee_preset_id').value      = it.fee_preset_id || '';
-    document.getElementById('f_ship_name').value = ship ? ship.name : '';
+    document.getElementById('f_ship_name').value = ship ? `${ship.name} ¥${fmt(ship.amount)}` : '';
     document.getElementById('f_shipping_preset_id').value = it.shipping_preset_id || '';
     document.getElementById('f_list_price').value = it.list_price || '';
     document.getElementById('f_status').value = it.status || 'active';
@@ -1246,13 +1253,85 @@ function printLedger() { window.print(); }
 
 // ── SETTINGS ──────────────────────────────────────
 function renderSettings() {
-  document.getElementById('set_license_no').value    = settings.license_no || '';
-  document.getElementById('set_owner_name').value    = settings.owner_name || '';
-  document.getElementById('set_owner_address').value = settings.owner_address || '';
-  document.getElementById('set_alert_days').value    = settings.alert_days || '30';
+  document.getElementById('set_alert_days').value = settings.alert_days || '30';
+
+  const hasLicense = settings.license_no && settings.owner_name;
+  const ledgerCard = document.getElementById('ledgerSettingCard');
+  const container  = document.getElementById('settingsContainer');
+  if (hasLicense) {
+    container.appendChild(ledgerCard);
+    renderLedgerSettingCollapsed();
+  } else {
+    container.insertBefore(ledgerCard, container.firstChild);
+    renderLedgerSettingForm();
+  }
+
   renderSupplierList();
   renderFeePresets();
   renderShippingPresets();
+}
+
+function renderLedgerSettingForm() {
+  document.getElementById('ledgerSettingSection').innerHTML = `
+    <div class="form-row form-row-2">
+      <div>
+        <label>古物商許可番号</label>
+        <input type="text" id="set_license_no" value="${esc(settings.license_no || '')}" placeholder="第〇〇〇号">
+      </div>
+      <div>
+        <label>氏名</label>
+        <input type="text" id="set_owner_name" value="${esc(settings.owner_name || '')}" placeholder="山田 太郎">
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label>住所</label>
+        <input type="text" id="set_owner_address" value="${esc(settings.owner_address || '')}" placeholder="東京都〇〇区〇〇...">
+      </div>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="saveGeneralSettings()">保存</button>
+  `;
+}
+
+function renderLedgerSettingCollapsed() {
+  document.getElementById('ledgerSettingSection').innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <div style="font-size:13px;font-weight:600;">${esc(settings.license_no)}</div>
+        <div style="font-size:12px;color:var(--text2);">${esc(settings.owner_name)} / ${esc(settings.owner_address || '')}</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="renderLedgerSettingForm()">編集</button>
+    </div>
+  `;
+}
+
+async function saveGeneralSettings() {
+  const licEl  = document.getElementById('set_license_no');
+  const nameEl = document.getElementById('set_owner_name');
+  const addrEl = document.getElementById('set_owner_address');
+  await PUT('/api/settings', {
+    license_no:    licEl  ? licEl.value.trim()  : (settings.license_no || ''),
+    owner_name:    nameEl ? nameEl.value.trim() : (settings.owner_name || ''),
+    owner_address: addrEl ? addrEl.value.trim() : (settings.owner_address || ''),
+    alert_days:    document.getElementById('set_alert_days').value,
+    theme:         settings.theme || 'light',
+  });
+  await loadSettings();
+  renderSettings();
+  renderLedger();
+  toast('設定を保存しました');
+}
+
+async function saveAlertSettings() {
+  await PUT('/api/settings', {
+    license_no:    settings.license_no || '',
+    owner_name:    settings.owner_name || '',
+    owner_address: settings.owner_address || '',
+    alert_days:    document.getElementById('set_alert_days').value,
+    theme:         settings.theme || 'light',
+  });
+  await loadSettings();
+  toast('保存しました');
 }
 
 function renderSupplierList() {
@@ -1266,7 +1345,7 @@ function renderSupplierList() {
       <div class="preset-val" style="font-size:11px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
         ${esc(s.address || '住所未登録')}
       </div>
-      <button class="btn btn-danger btn-sm" onclick="deleteSupplier(${s.id})">削除</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteSupplier(${s.id})" title="削除">🗑</button>
     </div>
   `).join('') || '<div style="color:var(--text2);font-size:13px;padding:8px 0;">登録がありません</div>';
 }
@@ -1312,7 +1391,7 @@ function renderFeePresets() {
     <div class="preset-row">
       <div class="preset-name">${esc(f.name)}</div>
       <div class="preset-val">${(f.rate * 100).toFixed(1)}%</div>
-      <button class="btn btn-danger btn-sm" onclick="deleteFee(${f.id})">削除</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteFee(${f.id})" title="削除">🗑</button>
     </div>
   `).join('') || '<div style="color:var(--text2);font-size:13px;padding:8px 0;">プリセットがありません</div>';
 }
@@ -1323,7 +1402,7 @@ function renderShippingPresets() {
     <div class="preset-row">
       <div class="preset-name">${esc(s.name)}</div>
       <div class="preset-val">¥${fmt(s.amount)}</div>
-      <button class="btn btn-danger btn-sm" onclick="deleteShipping(${s.id})">削除</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteShipping(${s.id})" title="削除">🗑</button>
     </div>
   `).join('') || '<div style="color:var(--text2);font-size:13px;padding:8px 0;">プリセットがありません</div>';
 }
