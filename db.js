@@ -63,16 +63,20 @@ db.exec(`
   )
 `);
 
-const supCount = db.prepare('SELECT COUNT(*) as c FROM suppliers').get();
-if (supCount.c === 0) {
-  const ins = db.prepare('INSERT INTO suppliers (name, alias, address) VALUES (?, ?, ?)');
-  ins.run('株式会社エコリング', 'エコリング', '〒671-0232 兵庫県姫路市御国野町御着352番地');
-  ins.run('メルカリ株式会社', 'メルカリ', '〒106-6235 東京都港区六本木6-10-1');
-  ins.run('ヤフー株式会社', 'ヤフオク', '〒102-8282 東京都千代田区紀尾井町1-3');
-  ins.run('リサイクルショップ（その他）', '', '');
+// 仕入先初期データ（nameが存在しない場合のみ挿入）
+const initSuppliers = [
+  { name: '株式会社エコリング',           alias: 'エコリング', address: '〒671-0232 兵庫県姫路市御国野町御着352番地' },
+  { name: 'メルカリ株式会社',             alias: 'メルカリ',   address: '〒106-6235 東京都港区六本木6-10-1' },
+  { name: 'ヤフー株式会社',               alias: 'ヤフオク',   address: '〒102-8282 東京都千代田区紀尾井町1-3' },
+  { name: 'リサイクルショップ（その他）', alias: '',           address: '' },
+];
+const checkSup = db.prepare('SELECT id FROM suppliers WHERE name = ?');
+const insSup   = db.prepare('INSERT INTO suppliers (name, alias, address) VALUES (?, ?, ?)');
+for (const s of initSuppliers) {
+  if (!checkSup.get(s.name)) insSup.run(s.name, s.alias, s.address);
 }
 
-// 既存データにエイリアス付与（初回起動済み環境向け）
+// 既存データにエイリアス付与
 db.prepare(`UPDATE suppliers SET alias='エコリング' WHERE name='株式会社エコリング' AND (alias IS NULL OR alias='')`).run();
 db.prepare(`UPDATE suppliers SET alias='メルカリ' WHERE name='メルカリ株式会社' AND (alias IS NULL OR alias='')`).run();
 db.prepare(`UPDATE suppliers SET alias='ヤフオク' WHERE name='ヤフー株式会社' AND (alias IS NULL OR alias='')`).run();
@@ -92,22 +96,28 @@ for (const [k, v] of defaultSettings) {
   insertSettingIfMissing.run(k, v);
 }
 
-const feeCount = db.prepare('SELECT COUNT(*) as c FROM fee_presets').get();
-if (feeCount.c === 0) {
-  const ins = db.prepare('INSERT INTO fee_presets (name, rate) VALUES (?, ?)');
-  ins.run('ヤフオク（落札システム）', 0.10);
-  ins.run('メルカリ', 0.10);
-  ins.run('ラクマ', 0.06);
+const initFees = [
+  { name: 'ヤフオク（落札システム）', rate: 0.10 },
+  { name: 'メルカリ', rate: 0.10 },
+  { name: 'ラクマ',   rate: 0.06 },
+];
+const checkFee = db.prepare('SELECT id FROM fee_presets WHERE name = ?');
+const insFee   = db.prepare('INSERT INTO fee_presets (name, rate) VALUES (?, ?)');
+for (const f of initFees) {
+  if (!checkFee.get(f.name)) insFee.run(f.name, f.rate);
 }
 
-const shipCount = db.prepare('SELECT COUNT(*) as c FROM shipping_presets').get();
-if (shipCount.c === 0) {
-  const ins = db.prepare('INSERT INTO shipping_presets (name, amount) VALUES (?, ?)');
-  ins.run('らくらく匿名配送（~60サイズ）', 700);
-  ins.run('らくらく匿名配送（~80サイズ）', 800);
-  ins.run('ゆうパック（60）', 750);
-  ins.run('ゆうパック（80）', 870);
-  ins.run('ゆうパック（100）', 1030);
+const initShips = [
+  { name: 'らくらく匿名配送（~60サイズ）', amount: 700 },
+  { name: 'らくらく匿名配送（~80サイズ）', amount: 800 },
+  { name: 'ゆうパック（60）',              amount: 750 },
+  { name: 'ゆうパック（80）',              amount: 870 },
+  { name: 'ゆうパック（100）',             amount: 1030 },
+];
+const checkShip = db.prepare('SELECT id FROM shipping_presets WHERE name = ?');
+const insShip   = db.prepare('INSERT INTO shipping_presets (name, amount) VALUES (?, ?)');
+for (const s of initShips) {
+  if (!checkShip.get(s.name)) insShip.run(s.name, s.amount);
 }
 
 module.exports = db;

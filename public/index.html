@@ -938,9 +938,9 @@ const PUT  = (path, b) => api('PUT', path, b);
 const DEL  = path => api('DELETE', path);
 
 async function loadItems()     { items = await GET('/api/items'); }
-async function loadFees()      { fees = await GET('/api/fees'); }
-async function loadShippings() { shippings = await GET('/api/shippings'); }
-async function loadSuppliers() { suppliers = await GET('/api/suppliers'); }
+async function loadFees()      { fees = await GET('/api/fees'); populateDatalist(); }
+async function loadShippings() { shippings = await GET('/api/shippings'); populateDatalist(); }
+async function loadSuppliers() { suppliers = await GET('/api/suppliers'); populateDatalist(); }
 async function loadSettings()  { settings = await GET('/api/settings'); }
 
 // ── TABS ──────────────────────────────────────────
@@ -1469,11 +1469,10 @@ function printLedger() { window.print(); }
 
 // ── SETTINGS ──────────────────────────────────────
 function renderSettings() {
-  const hasLicense = !!(settings.license_no && settings.license_no.trim() &&
-                        settings.owner_name  && settings.owner_name.trim());
-
+  const hasLicense = !!(settings.license_no?.trim() && settings.owner_name?.trim());
   const ledgerCard = document.getElementById('ledgerSettingCard');
   const container  = document.getElementById('settingsContainer');
+
   if (hasLicense) {
     container.appendChild(ledgerCard);
     renderLedgerSettingCollapsed();
@@ -1491,19 +1490,29 @@ function renderSettings() {
 function renderLedgerSettingCollapsed() {
   const el = document.getElementById('ledgerSettingSection');
   if (!el) return;
+  const na = '<span style="color:var(--text2)">（未入力）</span>';
   el.innerHTML = `
-    <div style="display:flex;align-items:center;justify-content:space-between;">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
       <div>
-        <div style="font-size:13px;font-weight:600;color:var(--text);">
-          ${esc(settings.license_no || '')}
-        </div>
-        <div style="font-size:12px;color:var(--text2);margin-top:2px;">
-          ${esc(settings.owner_name || '')}
-          ${settings.owner_address ? ' / ' + esc(settings.owner_address) : ''}
+        <div style="font-size:11px;color:var(--text2);margin-bottom:3px;">古物商許可番号</div>
+        <div style="font-size:14px;font-weight:600;color:var(--text);">
+          ${settings.license_no ? esc(settings.license_no) : na}
         </div>
       </div>
-      <button class="btn btn-ghost btn-sm" onclick="renderLedgerSettingForm()">編集</button>
+      <div>
+        <div style="font-size:11px;color:var(--text2);margin-bottom:3px;">氏名</div>
+        <div style="font-size:14px;font-weight:600;color:var(--text);">
+          ${settings.owner_name ? esc(settings.owner_name) : na}
+        </div>
+      </div>
+      <div style="grid-column:1/-1;">
+        <div style="font-size:11px;color:var(--text2);margin-bottom:3px;">住所</div>
+        <div style="font-size:13px;color:var(--text);">
+          ${settings.owner_address ? esc(settings.owner_address) : na}
+        </div>
+      </div>
     </div>
+    <button class="btn btn-ghost btn-sm" onclick="renderLedgerSettingForm()">✏️ 編集する</button>
   `;
 }
 
