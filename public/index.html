@@ -139,39 +139,34 @@ nav {
 
 .header-right { display: flex; align-items: center; gap: 10px; }
 
-.theme-switch {
-  position: relative;
-  width: 64px;
-  height: 32px;
-  background: var(--surface2);
-  border: 1.5px solid var(--border);
-  border-radius: 999px;
-  cursor: pointer;
+.theme-toggle-wrap {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 6px;
-  transition: background .2s;
+  gap: 0;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
 }
-.theme-switch-thumb {
-  position: absolute;
-  left: 2px;
-  top: 2px;
-  width: 26px;
-  height: 26px;
+.theme-toggle-btn {
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text2);
+  background: var(--surface);
+  border: none;
+  cursor: pointer;
+  transition: all .15s;
+  white-space: nowrap;
+}
+.theme-toggle-btn:first-child {
+  border-right: 1.5px solid var(--border);
+}
+.theme-toggle-btn.active {
   background: var(--accent);
-  border-radius: 50%;
-  transition: transform .2s;
-  box-shadow: 0 1px 4px rgba(0,0,0,.2);
+  color: #fff;
 }
-[data-theme="dark"] .theme-switch-thumb {
-  transform: translateX(32px);
-}
-.theme-switch-label {
-  font-size: 14px;
-  z-index: 1;
-  pointer-events: none;
-  line-height: 1;
+.theme-toggle-btn:hover:not(.active) {
+  background: var(--surface2);
+  color: var(--text);
 }
 
 main { flex: 1; padding: 24px 20px; max-width: 1100px; margin: 0 auto; width: 100%; }
@@ -438,10 +433,9 @@ tr:hover td { background: var(--surface2); }
     <div class="header-top">
       <div class="logo">🏷️ <span>furyo</span>-tool</div>
       <div class="header-right">
-        <div class="theme-switch" id="themeSwitch" onclick="toggleTheme()" title="ライト / ダーク">
-          <div class="theme-switch-thumb" id="themeSwitchThumb"></div>
-          <span class="theme-switch-label left">☀️</span>
-          <span class="theme-switch-label right">🌙</span>
+        <div class="theme-toggle-wrap">
+          <button class="theme-toggle-btn" id="btnLight" onclick="setTheme('light')">☀️ ライト</button>
+          <button class="theme-toggle-btn" id="btnDark" onclick="setTheme('dark')">🌙 ダーク</button>
         </div>
       </div>
     </div>
@@ -766,11 +760,15 @@ tr:hover td { background: var(--surface2); }
         </div>
         <div>
           <label class="required">仕入先</label>
-          <input type="text" id="f_purchase_from"
-            list="supplierSuggest" autocomplete="off"
-            placeholder="例: エコリング"
-            oninput="onSupplierInput(this.value)">
-          <datalist id="supplierSuggest"></datalist>
+          <div class="brand-select-wrap">
+            <input type="text" id="f_purchase_from"
+              placeholder="例: エコリング"
+              autocomplete="off"
+              oninput="onSupplierDropdownInput(this.value)"
+              onfocus="onSupplierDropdownFocus()"
+              onblur="hideDropdown('supplierDropdown')">
+            <div class="brand-dropdown" id="supplierDropdown" style="display:none;"></div>
+          </div>
         </div>
       </div>
       <div id="f_address_row" style="display:none;" class="form-row">
@@ -802,20 +800,28 @@ tr:hover td { background: var(--surface2); }
       <div class="form-row form-row-2">
         <div>
           <label>販売手数料</label>
-          <input type="text" id="f_fee_name"
-            list="feeSuggest" autocomplete="off"
-            placeholder="例: メルカリ"
-            oninput="onFeeInput(this.value)">
-          <datalist id="feeSuggest"></datalist>
+          <div class="brand-select-wrap">
+            <input type="text" id="f_fee_name"
+              placeholder="例: メルカリ"
+              autocomplete="off"
+              oninput="onFeeDropdownInput(this.value)"
+              onfocus="onFeeDropdownFocus()"
+              onblur="hideDropdown('feeDropdown')">
+            <div class="brand-dropdown" id="feeDropdown" style="display:none;"></div>
+          </div>
           <input type="hidden" id="f_fee_preset_id">
         </div>
         <div>
           <label>送料</label>
-          <input type="text" id="f_ship_name"
-            list="shipSuggest" autocomplete="off"
-            placeholder="例: らくらく匿名配送"
-            oninput="onShipInput(this.value)">
-          <datalist id="shipSuggest"></datalist>
+          <div class="brand-select-wrap">
+            <input type="text" id="f_ship_name"
+              placeholder="例: 宅急便コンパクト"
+              autocomplete="off"
+              oninput="onShipDropdownInput(this.value)"
+              onfocus="onShipDropdownFocus()"
+              onblur="hideDropdown('shipDropdown')">
+            <div class="brand-dropdown" id="shipDropdown" style="display:none;"></div>
+          </div>
           <input type="hidden" id="f_shipping_preset_id">
         </div>
       </div>
@@ -951,13 +957,12 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
 function applyTheme(t) {
   document.documentElement.setAttribute('data-theme', t);
   settings.theme = t;
+  document.getElementById('btnLight')?.classList.toggle('active', t !== 'dark');
+  document.getElementById('btnDark')?.classList.toggle('active',  t === 'dark');
 }
 function setTheme(t) {
   applyTheme(t);
   PUT('/api/settings', { theme: t });
-}
-function toggleTheme() {
-  setTheme(settings.theme === 'dark' ? 'light' : 'dark');
 }
 
 // ── BRAND DROPDOWN ────────────────────────────────
@@ -1079,25 +1084,124 @@ function statusLabel(s) {
 // ── ITEM MODAL ─────────────────────────────────────
 // ── MODAL DATALIST ────────────────────────────────
 function populateDatalist() {
-  const supDl = document.getElementById('supplierSuggest');
-  if (supDl) {
-    const opts = [];
-    suppliers.forEach(s => {
-      opts.push(`<option value="${esc(s.name)}">`);
-      if (s.alias && s.alias.trim()) opts.push(`<option value="${esc(s.alias)}">`);
-    });
-    supDl.innerHTML = opts.join('');
-  }
+  // datalistは不使用（ドロップダウンはfocus/inputイベントで動的生成）
+}
 
-  const feeDl = document.getElementById('feeSuggest');
-  if (feeDl) feeDl.innerHTML = fees.map(f => `<option value="${esc(f.name)}">`).join('');
+// ── GENERIC DROPDOWN ──────────────────────────────
+function showDropdown(inputId, dropdownId, items, onSelect) {
+  const dropdown = document.getElementById(dropdownId);
+  if (!dropdown) return;
+  const query = (document.getElementById(inputId)?.value || '').toLowerCase();
+  const filtered = query
+    ? items.filter(it =>
+        it.label.toLowerCase().includes(query) ||
+        (it.sub && it.sub.toLowerCase().includes(query)))
+    : items;
 
-  const shipDl = document.getElementById('shipSuggest');
-  if (shipDl) {
-    shipDl.innerHTML = shippings.map(s =>
-      `<option value="${esc(s.name)} ¥${fmt(s.amount)}">`
-    ).join('');
+  dropdown.innerHTML = filtered.length > 0
+    ? filtered.map(it => {
+        const safeLabel = it.label.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+        const safeVal   = (it.value||it.label).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+        return `<div class="brand-option"
+          onmousedown="selectDropdownItem('${inputId}','${dropdownId}','${safeLabel}','${safeVal}',event)">
+          <span>${esc(it.label)}</span>
+          ${it.sub ? `<span style="font-size:11px;color:var(--text2);margin-left:6px;">${esc(it.sub)}</span>` : ''}
+        </div>`;
+      }).join('')
+    : `<div class="brand-option" style="color:var(--text2);">候補なし（そのまま入力できます）</div>`;
+
+  dropdown.style.display = 'block';
+  dropdown._onSelect = onSelect;
+}
+
+function selectDropdownItem(inputId, dropdownId, label, value, e) {
+  if (e) e.preventDefault();
+  document.getElementById(inputId).value = label;
+  const dropdown = document.getElementById(dropdownId);
+  if (dropdown) {
+    dropdown.style.display = 'none';
+    if (dropdown._onSelect) dropdown._onSelect(label, value);
   }
+}
+
+function hideDropdown(dropdownId) {
+  setTimeout(() => {
+    const el = document.getElementById(dropdownId);
+    if (el) el.style.display = 'none';
+  }, 150);
+}
+
+// 仕入先ドロップダウン
+function getSupplierItems() {
+  return suppliers.map(s => ({
+    label: s.alias || s.name,
+    value: s.name,
+    sub:   s.address ? s.address.slice(0, 20) + (s.address.length > 20 ? '…' : '') : ''
+  }));
+}
+
+function _applySupplierSelection(label, value) {
+  document.getElementById('f_purchase_from').value = value || label;
+  const sup = suppliers.find(s => s.name === value || s.alias === label || s.name === label);
+  if (sup && sup.address) {
+    document.getElementById('f_purchase_from_address').value = sup.address;
+    document.getElementById('f_address_row').style.display = 'block';
+  }
+}
+
+function onSupplierDropdownFocus() {
+  showDropdown('f_purchase_from', 'supplierDropdown', getSupplierItems(), _applySupplierSelection);
+}
+
+function onSupplierDropdownInput(val) {
+  showDropdown('f_purchase_from', 'supplierDropdown', getSupplierItems(), _applySupplierSelection);
+  onSupplierInput(val);
+}
+
+// 手数料ドロップダウン
+function getFeeItems() {
+  return fees.map(f => ({
+    label: f.name,
+    value: String(f.id),
+    sub:   (f.rate * 100).toFixed(1) + '%'
+  }));
+}
+
+function _applyFeeSelection(label, value) {
+  document.getElementById('f_fee_name').value      = label;
+  document.getElementById('f_fee_preset_id').value = value;
+}
+
+function onFeeDropdownFocus() {
+  showDropdown('f_fee_name', 'feeDropdown', getFeeItems(), _applyFeeSelection);
+}
+
+function onFeeDropdownInput(val) {
+  showDropdown('f_fee_name', 'feeDropdown', getFeeItems(), _applyFeeSelection);
+  onFeeInput(val);
+}
+
+// 送料ドロップダウン
+function getShipItems() {
+  return shippings.map(s => ({
+    label: s.name,
+    value: String(s.id),
+    sub:   '¥' + fmt(s.amount)
+  }));
+}
+
+function _applyShipSelection(label, value) {
+  document.getElementById('f_ship_name').value           = label;
+  document.getElementById('f_shipping_preset_id').value  = value;
+}
+
+function onShipDropdownFocus() {
+  showDropdown('f_ship_name', 'shipDropdown', getShipItems(), _applyShipSelection);
+}
+
+function onShipDropdownInput(val) {
+  showDropdown('f_ship_name', 'shipDropdown', getShipItems(), _applyShipSelection);
+  onShipInput(val);
 }
 
 function onSupplierInput(val) {
@@ -1365,9 +1469,9 @@ function printLedger() { window.print(); }
 
 // ── SETTINGS ──────────────────────────────────────
 function renderSettings() {
-  document.getElementById('set_alert_days').value = settings.alert_days || '30';
+  const hasLicense = !!(settings.license_no && settings.license_no.trim() &&
+                        settings.owner_name  && settings.owner_name.trim());
 
-  const hasLicense = settings.license_no && settings.owner_name;
   const ledgerCard = document.getElementById('ledgerSettingCard');
   const container  = document.getElementById('settingsContainer');
   if (hasLicense) {
@@ -1378,54 +1482,71 @@ function renderSettings() {
     renderLedgerSettingForm();
   }
 
-  renderSupplierList();
+  document.getElementById('set_alert_days').value = settings.alert_days || '30';
   renderFeePresets();
   renderShippingPresets();
-}
-
-function renderLedgerSettingForm() {
-  document.getElementById('ledgerSettingSection').innerHTML = `
-    <div class="form-row form-row-2">
-      <div>
-        <label>古物商許可番号</label>
-        <input type="text" id="set_license_no" value="${esc(settings.license_no || '')}" placeholder="第〇〇〇号">
-      </div>
-      <div>
-        <label>氏名</label>
-        <input type="text" id="set_owner_name" value="${esc(settings.owner_name || '')}" placeholder="山田 太郎">
-      </div>
-    </div>
-    <div class="form-row">
-      <div>
-        <label>住所</label>
-        <input type="text" id="set_owner_address" value="${esc(settings.owner_address || '')}" placeholder="東京都〇〇区〇〇...">
-      </div>
-    </div>
-    <button class="btn btn-primary btn-sm" onclick="saveGeneralSettings()">保存</button>
-  `;
+  renderSupplierList();
 }
 
 function renderLedgerSettingCollapsed() {
-  document.getElementById('ledgerSettingSection').innerHTML = `
+  const el = document.getElementById('ledgerSettingSection');
+  if (!el) return;
+  el.innerHTML = `
     <div style="display:flex;align-items:center;justify-content:space-between;">
       <div>
-        <div style="font-size:13px;font-weight:600;">${esc(settings.license_no)}</div>
-        <div style="font-size:12px;color:var(--text2);">${esc(settings.owner_name)} / ${esc(settings.owner_address || '')}</div>
+        <div style="font-size:13px;font-weight:600;color:var(--text);">
+          ${esc(settings.license_no || '')}
+        </div>
+        <div style="font-size:12px;color:var(--text2);margin-top:2px;">
+          ${esc(settings.owner_name || '')}
+          ${settings.owner_address ? ' / ' + esc(settings.owner_address) : ''}
+        </div>
       </div>
       <button class="btn btn-ghost btn-sm" onclick="renderLedgerSettingForm()">編集</button>
     </div>
   `;
 }
 
+function renderLedgerSettingForm() {
+  const el = document.getElementById('ledgerSettingSection');
+  if (!el) return;
+  el.innerHTML = `
+    <div class="form-row form-row-2">
+      <div>
+        <label>古物商許可番号</label>
+        <input type="text" id="set_license_no"
+          value="${esc(settings.license_no || '')}"
+          placeholder="第〇〇〇号">
+      </div>
+      <div>
+        <label>氏名</label>
+        <input type="text" id="set_owner_name"
+          value="${esc(settings.owner_name || '')}"
+          placeholder="山田 太郎">
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label>住所</label>
+        <input type="text" id="set_owner_address"
+          value="${esc(settings.owner_address || '')}"
+          placeholder="東京都〇〇区〇〇...">
+      </div>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="saveGeneralSettings()">保存</button>
+  `;
+}
+
 async function saveGeneralSettings() {
-  const licEl  = document.getElementById('set_license_no');
-  const nameEl = document.getElementById('set_owner_name');
-  const addrEl = document.getElementById('set_owner_address');
+  const license = document.getElementById('set_license_no')?.value.trim() || '';
+  const name    = document.getElementById('set_owner_name')?.value.trim() || '';
+  const address = document.getElementById('set_owner_address')?.value.trim() || '';
+  const alert   = document.getElementById('set_alert_days')?.value || '30';
   await PUT('/api/settings', {
-    license_no:    licEl  ? licEl.value.trim()  : (settings.license_no || ''),
-    owner_name:    nameEl ? nameEl.value.trim() : (settings.owner_name || ''),
-    owner_address: addrEl ? addrEl.value.trim() : (settings.owner_address || ''),
-    alert_days:    document.getElementById('set_alert_days').value,
+    license_no:    license,
+    owner_name:    name,
+    owner_address: address,
+    alert_days:    alert,
     theme:         settings.theme || 'light',
   });
   await loadSettings();
@@ -1482,19 +1603,6 @@ async function deleteSupplier(id) {
   await loadSuppliers();
   renderSupplierList();
   toast('削除しました');
-}
-
-async function saveGeneralSettings() {
-  await PUT('/api/settings', {
-    license_no:    document.getElementById('set_license_no').value.trim(),
-    owner_name:    document.getElementById('set_owner_name').value.trim(),
-    owner_address: document.getElementById('set_owner_address').value.trim(),
-    alert_days:    document.getElementById('set_alert_days').value,
-    theme:         settings.theme || 'light',
-  });
-  await loadSettings();
-  renderLedger();
-  toast('設定を保存しました');
 }
 
 function renderFeePresets() {
