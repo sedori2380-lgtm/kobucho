@@ -1,0 +1,12 @@
+{
+  "name": "furyo-tool",
+  "version": "1.0.0",
+  "description": "ブランド品せどり管理ツール",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}

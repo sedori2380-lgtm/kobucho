@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>furyo-tool</title>
+<style>
+/* ── TOKENS ─────────────────────────────────────── */
+:root {
+  --bg: #f7f7f5;
+  --surface: #ffffff;
+  --surface2: #f0efe9;
+  --border: #e2e1db;
+  --text: #1a1a18;
+  --text2: #6b6a63;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-bg: #eff6ff;
+  --danger: #dc2626;
+  --danger-bg: #fef2f2;
+  --success: #16a34a;
+  --success-bg: #f0fdf4;
+  --warn: #d97706;
+  --warn-bg: #fffbeb;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 1px 4px rgba(0,0,0,.07), 0 0 0 1px var(--border);
+  --font: -apple-system, 'Hiragino Sans', 'Yu Gothic', sans-serif;
+  --mono: 'SF Mono', 'Courier New', monospace;
+}
+[data-theme="dark"] {
+  --bg: #121211;
+  --surface: #1e1e1c;
+  --surface2: #27271f;
+  --border: #333330;
+  --text: #e8e8e4;
+  --text2: #888880;
+  --accent: #3b82f6;
+  --accent-hover: #60a5fa;
+  --accent-bg: #1e2a3a;
+  --danger: #f87171;
+  --danger-bg: #2a1a1a;
+  --success: #4ade80;
+  --success-bg: #142318;
+  --warn: #fbbf24;
+  --warn-bg: #2a2010;
+  --shadow: 0 1px 4px rgba(0,0,0,.3), 0 0 0 1px var(--border);
+}
+
+/* ── RESET ─────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+button { font-family: var(--font); cursor: pointer; border: none; background: none; }
+input, select, textarea {
+  font-family: var(--font);
+  font-size: 14px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 7px 10px;
+  outline: none;
+  width: 100%;
+  transition: border-color .15s;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+textarea { resize: vertical; min-height: 70px; }
+a { color: var(--accent); text-decoration: none; }
+
+/* ── LAYOUT ─────────────────────────────────────── */
+#app { display: flex; flex-direction: column; min-height: 100vh; }
+
+header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 20px;
+  height: 52px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 100;
+}
+.logo {
+  font-size: 15px; font-weight: 700; letter-spacing: -.3px;
+  display: flex; align-items: center; gap: 6px;
+}
+.logo span { color: var(--accent); }
+
+nav { display: flex; gap: 2px; }
+.tab-btn {
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  color: var(--text2);
+  font-weight: 500;
+  transition: background .12s, color .12s;
+}
+.tab-btn:hover { background: var(--surface2); color: var(--text); }
+.tab-btn.active { background: var(--accent-bg); color: var(--accent); font-weight: 600; }
+
+.header-right { display: flex; align-items: center; gap: 10px; }
+
+.theme-toggle {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  transition: background .12s;
+}
+.theme-toggle:hover { background: var(--surface2); }
+
+main { flex: 1; padding: 24px 20px; max-width: 1100px; margin: 0 auto; width: 100%; }
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ── COMPONENTS ─────────────────────────────────── */
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+.card-title {
+  font-size: 13px; font-weight: 600; color: var(--text2);
+  text-transform: uppercase; letter-spacing: .6px;
+  margin-bottom: 14px;
+}
+
+.btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px; font-weight: 600;
+  transition: background .12s, opacity .12s;
+  white-space: nowrap;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-danger { background: var(--danger-bg); color: var(--danger); }
+.btn-danger:hover { opacity: .8; }
+.btn-ghost { background: var(--surface2); color: var(--text); }
+.btn-ghost:hover { opacity: .8; }
+.btn-success { background: var(--success-bg); color: var(--success); }
+.btn-sm { padding: 4px 10px; font-size: 12px; }
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px; border-radius: 99px;
+  font-size: 11px; font-weight: 600;
+}
+.badge-active { background: var(--accent-bg); color: var(--accent); }
+.badge-sold { background: var(--surface2); color: var(--text2); }
+.badge-draft { background: var(--warn-bg); color: var(--warn); }
+.badge-alert { background: var(--danger-bg); color: var(--danger); }
+
+.form-row { display: grid; gap: 12px; margin-bottom: 12px; }
+.form-row-2 { grid-template-columns: 1fr 1fr; }
+.form-row-3 { grid-template-columns: 1fr 1fr 1fr; }
+.form-row-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+label { display: block; font-size: 12px; font-weight: 600; color: var(--text2); margin-bottom: 4px; }
+.required::after { content: ' *'; color: var(--danger); }
+
+.divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+
+/* ── TABLE ───────────────────────────────────────── */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th {
+  text-align: left; font-size: 11px; font-weight: 600;
+  color: var(--text2); padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+td {
+  padding: 10px 10px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  vertical-align: middle;
+}
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--surface2); }
+
+/* ── MODAL ───────────────────────────────────────── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.45);
+  z-index: 200;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+  opacity: 0; pointer-events: none;
+  transition: opacity .15s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 24px;
+  width: 100%; max-width: 620px;
+  max-height: 90vh; overflow-y: auto;
+  box-shadow: 0 8px 32px rgba(0,0,0,.18);
+  transform: translateY(8px);
+  transition: transform .15s;
+}
+.modal-overlay.open .modal { transform: translateY(0); }
+.modal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px;
+}
+.modal-title { font-size: 16px; font-weight: 700; }
+.modal-close {
+  width: 28px; height: 28px;
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: 18px; color: var(--text2);
+}
+.modal-close:hover { background: var(--surface2); }
+
+/* ── TOAST ───────────────────────────────────────── */
+#toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: var(--text); color: var(--bg);
+  padding: 10px 18px; border-radius: var(--radius-sm);
+  font-size: 13px; font-weight: 600;
+  opacity: 0; pointer-events: none;
+  transition: opacity .2s;
+  z-index: 999;
+}
+#toast.show { opacity: 1; }
+
+/* ── CALCULATOR ──────────────────────────────────── */
+.calc-result {
+  background: var(--accent-bg);
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 20px;
+  text-align: center;
+}
+.calc-result-label { font-size: 12px; color: var(--text2); font-weight: 600; margin-bottom: 4px; }
+.calc-result-value { font-size: 36px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+.calc-breakdown { margin-top: 14px; font-size: 12px; color: var(--text2); }
+.calc-breakdown-row { display: flex; justify-content: space-between; padding: 2px 0; }
+.calc-negative { color: var(--danger); }
+
+.select-group { display: flex; gap: 8px; align-items: flex-end; }
+.select-group select { flex: 1; }
+
+/* ── INVENTORY FILTERS ───────────────────────────── */
+.filters {
+  display: flex; gap: 8px; align-items: center;
+  flex-wrap: wrap; margin-bottom: 16px;
+}
+.filter-btn {
+  padding: 5px 12px; border-radius: 99px;
+  font-size: 12px; font-weight: 600;
+  border: 1.5px solid var(--border);
+  color: var(--text2);
+  background: var(--surface);
+  transition: all .12s;
+}
+.filter-btn.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-bg);
+}
+
+/* ── EMPTY STATE ─────────────────────────────────── */
+.empty {
+  text-align: center; padding: 48px 20px;
+  color: var(--text2);
+}
+.empty-icon { font-size: 36px; margin-bottom: 10px; }
+.empty p { font-size: 13px; }
+
+/* ── SETTINGS ────────────────────────────────────── */
+.preset-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 0; border-bottom: 1px solid var(--border);
+}
+.preset-row:last-child { border-bottom: none; }
+.preset-name { flex: 1; font-size: 13px; }
+.preset-val { font-size: 13px; color: var(--text2); min-width: 80px; text-align: right; }
+
+/* ── LISTING GEN ─────────────────────────────────── */
+.listing-output {
+  background: var(--surface2);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  font-size: 13px;
+  white-space: pre-wrap;
+  min-height: 160px;
+  position: relative;
+}
+.copy-btn {
+  position: absolute; top: 8px; right: 8px;
+}
+
+/* ── RESPONSIVE ──────────────────────────────────── */
+@media (max-width: 640px) {
+  .form-row-2, .form-row-3, .form-row-4 { grid-template-columns: 1fr; }
+  nav { gap: 0; }
+  .tab-btn { padding: 6px 8px; font-size: 12px; }
+  main { padding: 16px 12px; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo">🏷️ <span>furyo</span>-tool</div>
+    <nav>
+      <button class="tab-btn active" data-tab="inventory">在庫</button>
+      <button class="tab-btn" data-tab="calc">計算機</button>
+      <button class="tab-btn" data-tab="ledger">台帳</button>
+      <button class="tab-btn" data-tab="settings">設定</button>
+    </nav>
+    <div class="header-right">
+      <button class="theme-toggle" id="themeToggle" title="テーマ切替">🌙</button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ══ 在庫タブ ══════════════════════════════ -->
+    <div class="tab-panel active" id="tab-inventory">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <h2 style="font-size:18px;font-weight:700;">在庫一覧</h2>
+        <button class="btn btn-primary" onclick="openItemModal()">＋ 仕入れ登録</button>
+      </div>
+
+      <div class="filters">
+        <button class="filter-btn active" data-filter="all" onclick="setFilter(this,'all')">すべて</button>
+        <button class="filter-btn" data-filter="active" onclick="setFilter(this,'active')">出品中</button>
+        <button class="filter-btn" data-filter="draft" onclick="setFilter(this,'draft')">下書き</button>
+        <button class="filter-btn" data-filter="sold" onclick="setFilter(this,'sold')">売却済</button>
+        <input type="text" id="searchInput" placeholder="ブランド・品名で絞り込み"
+          style="width:200px;margin-left:auto;" oninput="renderInventory()">
+      </div>
+
+      <div id="inventoryList"></div>
+      <div id="inventoryEmpty" class="empty" style="display:none;">
+        <div class="empty-icon">📦</div>
+        <p>仕入れ登録がありません</p>
+      </div>
+    </div>
+
+    <!-- ══ 計算機タブ ══════════════════════════════ -->
+    <div class="tab-panel" id="tab-calc">
+      <div style="margin-bottom:16px;">
+        <h2 style="font-size:18px;font-weight:700;">仕入れボーダーライン計算機</h2>
+        <p style="font-size:13px;color:var(--text2);margin-top:4px;">販売価格から手数料・送料を引いた仕入れ上限を即時計算します</p>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div>
+          <div class="card">
+            <div class="card-title">販売情報</div>
+            <div class="form-row" style="margin-bottom:12px;">
+              <div>
+                <label class="required">販売予定価格</label>
+                <input type="number" id="calcSellPrice" placeholder="30000" oninput="calcBorderline()">
+              </div>
+            </div>
+            <div style="margin-bottom:12px;">
+              <label>販売手数料</label>
+              <div class="select-group">
+                <select id="calcFeeSelect" onchange="calcBorderline()">
+                  <option value="">── 選択 ──</option>
+                </select>
+              </div>
+              <div style="margin-top:6px;display:flex;align-items:center;gap:6px;">
+                <label style="margin:0;white-space:nowrap;">手動入力</label>
+                <input type="number" id="calcFeeCustom" placeholder="10" style="width:80px;" oninput="calcBorderline()">
+                <span style="font-size:13px;color:var(--text2);">%</span>
+              </div>
+            </div>
+            <div style="margin-bottom:12px;">
+              <label>送料</label>
+              <div class="select-group">
+                <select id="calcShipSelect" onchange="calcBorderline()">
+                  <option value="">── 選択 ──</option>
+                </select>
+              </div>
+              <div style="margin-top:6px;display:flex;align-items:center;gap:6px;">
+                <label style="margin:0;white-space:nowrap;">手動入力</label>
+                <input type="number" id="calcShipCustom" placeholder="700" style="width:100px;" oninput="calcBorderline()">
+                <span style="font-size:13px;color:var(--text2);">円</span>
+              </div>
+            </div>
+            <div>
+              <label>目標利益</label>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <input type="number" id="calcProfit" placeholder="5000" oninput="calcBorderline()">
+                <span style="font-size:13px;color:var(--text2);">円</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="calc-result">
+            <div class="calc-result-label">仕入れ上限（ボーダーライン）</div>
+            <div class="calc-result-value" id="calcResultValue">—</div>
+            <div id="calcResultUnit" style="font-size:13px;color:var(--accent);margin-top:2px;"></div>
+          </div>
+          <div class="card" style="margin-top:16px;">
+            <div class="card-title">内訳</div>
+            <div class="calc-breakdown" id="calcBreakdown">
+              <div style="color:var(--text2);text-align:center;padding:12px 0;">販売価格を入力してください</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ 台帳タブ ══════════════════════════════ -->
+    <div class="tab-panel" id="tab-ledger">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <div>
+          <h2 style="font-size:18px;font-weight:700;">古物台帳</h2>
+          <p style="font-size:13px;color:var(--text2);margin-top:4px;">仕入れ登録と連動して自動記録されます</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-ghost" onclick="printLedger()">🖨️ 印刷</button>
+          <a class="btn btn-ghost" href="/api/items/export/csv">📥 CSV出力</a>
+        </div>
+      </div>
+
+      <div class="card" id="ledgerHeader" style="margin-bottom:16px;">
+        <div style="font-size:12px;color:var(--text2);">古物商許可番号</div>
+        <div id="ledgerLicenseNo" style="font-weight:700;font-size:15px;margin-bottom:8px;"></div>
+        <div style="display:flex;gap:24px;">
+          <div><span style="font-size:12px;color:var(--text2);">氏名</span><div id="ledgerOwner" style="font-weight:600;"></div></div>
+          <div><span style="font-size:12px;color:var(--text2);">住所</span><div id="ledgerAddress" style="font-weight:600;"></div></div>
+        </div>
+      </div>
+
+      <div class="card" style="padding:0;">
+        <div class="table-wrap">
+          <table id="ledgerTable">
+            <thead>
+              <tr>
+                <th>No.</th>
+                <th>受入年月日</th>
+                <th>品名</th>
+                <th>数量</th>
+                <th>特徴</th>
+                <th>仕入先</th>
+                <th>住所</th>
+                <th>仕入価格</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerBody"></tbody>
+          </table>
+        </div>
+        <div id="ledgerEmpty" class="empty" style="display:none;">
+          <div class="empty-icon">📋</div>
+          <p>台帳レコードがありません</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ 設定タブ ══════════════════════════════ -->
+    <div class="tab-panel" id="tab-settings">
+      <div style="margin-bottom:16px;">
+        <h2 style="font-size:18px;font-weight:700;">設定</h2>
+      </div>
+
+      <div class="card">
+        <div class="card-title">古物台帳 情報</div>
+        <div class="form-row form-row-2">
+          <div>
+            <label>古物商許可番号</label>
+            <input type="text" id="set_license_no" placeholder="第〇〇〇号">
+          </div>
+          <div>
+            <label>氏名</label>
+            <input type="text" id="set_owner_name" placeholder="山田 太郎">
+          </div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label>住所</label>
+            <input type="text" id="set_owner_address" placeholder="東京都〇〇区〇〇...">
+          </div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="saveGeneralSettings()">保存</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">値下げアラート</div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <label style="margin:0;">仕入れから</label>
+          <input type="number" id="set_alert_days" style="width:80px;" placeholder="30">
+          <label style="margin:0;">日を超えたら警告バッジを表示</label>
+        </div>
+        <div style="margin-top:10px;">
+          <button class="btn btn-primary btn-sm" onclick="saveGeneralSettings()">保存</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">仕入れ先マスタ</div>
+        <div id="supplierList"></div>
+        <hr class="divider">
+        <div style="display:flex;gap:8px;align-items:flex-end;">
+          <div style="flex:2;">
+            <label>名称</label>
+            <input type="text" id="newSupName" placeholder="例：セカンドストリート ○○店">
+          </div>
+          <div style="flex:3;">
+            <label>住所</label>
+            <input type="text" id="newSupAddress" placeholder="例：東京都○○区...">
+          </div>
+          <button class="btn btn-primary" onclick="addSupplier()">追加</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">販売手数料 プリセット</div>
+        <div id="feePresetList"></div>
+        <hr class="divider">
+        <div style="display:flex;gap:8px;align-items:flex-end;">
+          <div style="flex:2;">
+            <label>名称</label>
+            <input type="text" id="newFeeName" placeholder="例：ヤフオク">
+          </div>
+          <div style="flex:1;">
+            <label>料率 (%)</label>
+            <input type="number" id="newFeeRate" placeholder="10" step="0.1">
+          </div>
+          <button class="btn btn-primary" onclick="addFee()">追加</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">送料 プリセット</div>
+        <div id="shippingPresetList"></div>
+        <hr class="divider">
+        <div style="display:flex;gap:8px;align-items:flex-end;">
+          <div style="flex:2;">
+            <label>名称</label>
+            <input type="text" id="newShipName" placeholder="例：らくらく匿名">
+          </div>
+          <div style="flex:1;">
+            <label>金額 (円)</label>
+            <input type="number" id="newShipAmount" placeholder="700">
+          </div>
+          <button class="btn btn-primary" onclick="addShipping()">追加</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">テーマ</div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-ghost" onclick="setTheme('light')">☀️ ライト</button>
+          <button class="btn btn-ghost" onclick="setTheme('dark')">🌙 ダーク</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ══ 仕入れ登録モーダル ══════════════════════════ -->
+<div class="modal-overlay" id="itemModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="itemModalTitle">仕入れ登録</div>
+      <button class="modal-close" onclick="closeItemModal()">×</button>
+    </div>
+
+    <input type="hidden" id="editItemId">
+
+    <div class="form-row form-row-2">
+      <div>
+        <label class="required">受入年月日</label>
+        <input type="date" id="f_received_at">
+      </div>
+      <div>
+        <label class="required">ブランド</label>
+        <input type="text" id="f_brand" placeholder="LOUIS VUITTON" list="brandSuggest" autocomplete="off">
+        <datalist id="brandSuggest">
+          <option value="LOUIS VUITTON">
+          <option value="CHANEL">
+          <option value="GUCCI">
+          <option value="HERMES">
+          <option value="PRADA">
+          <option value="CELINE">
+          <option value="SAINT LAURENT">
+          <option value="BOTTEGA VENETA">
+          <option value="GOYARD">
+          <option value="COACH">
+          <option value="BURBERRY">
+          <option value="FENDI">
+          <option value="DIOR">
+          <option value="BALENCIAGA">
+          <option value="LOEWE">
+          <option value="MIU MIU">
+          <option value="VALENTINO">
+          <option value="TIFFANY">
+          <option value="CARTIER">
+          <option value="BVLGARI">
+          <option value="ROLEX">
+          <option value="OMEGA">
+        </datalist>
+      </div>
+    </div>
+    <div class="form-row form-row-2">
+      <div>
+        <label class="required">品名</label>
+        <input type="text" id="f_name" placeholder="モノグラム スピーディ30">
+      </div>
+      <div>
+        <label>型番</label>
+        <input type="text" id="f_model_no" placeholder="M41108">
+      </div>
+    </div>
+    <div class="form-row form-row-2">
+      <div>
+        <label>状態</label>
+        <select id="f_condition">
+          <option value="">── 選択 ──</option>
+          <option>未使用</option>
+          <option>未使用に近い</option>
+          <option>目立った傷や汚れなし</option>
+          <option>やや傷や汚れあり</option>
+          <option>傷や汚れあり</option>
+          <option>全体的に状態が悪い</option>
+        </select>
+      </div>
+      <div>
+        <label class="required">仕入れ価格（円）</label>
+        <input type="number" id="f_purchase_price" placeholder="15000">
+      </div>
+    </div>
+    <div class="form-row form-row-2">
+      <div>
+        <label class="required">仕入先</label>
+        <select id="f_supplier_id" onchange="fillSupplierInfo()">
+          <option value="">── 選択 ──</option>
+          <option value="custom">その他（手入力）</option>
+        </select>
+        <input type="text" id="f_purchase_from" placeholder="仕入先名を入力"
+          style="margin-top:6px;display:none;">
+      </div>
+      <div>
+        <label>仕入先住所</label>
+        <input type="text" id="f_purchase_from_address" placeholder="自動入力されます">
+      </div>
+    </div>
+    <div class="form-row form-row-2">
+      <div>
+        <label>販売手数料</label>
+        <select id="f_fee_preset_id">
+          <option value="">── 選択 ──</option>
+        </select>
+      </div>
+      <div>
+        <label>送料</label>
+        <select id="f_shipping_preset_id">
+          <option value="">── 選択 ──</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row form-row-2">
+      <div>
+        <label>出品価格（円）</label>
+        <input type="number" id="f_list_price" placeholder="28000">
+      </div>
+      <div>
+        <label>ステータス</label>
+        <select id="f_status">
+          <option value="active">出品中</option>
+          <option value="draft">下書き</option>
+          <option value="sold">売却済</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-bottom:14px;">
+      <label>メモ</label>
+      <textarea id="f_memo" placeholder="付属品・傷の詳細など"></textarea>
+    </div>
+
+    <details style="margin-bottom:14px;">
+      <summary style="font-size:13px;font-weight:600;cursor:pointer;color:var(--accent);">📝 出品文を生成する</summary>
+      <div style="margin-top:10px;position:relative;">
+        <div class="listing-output" id="listingOutput">品名・ブランド・状態を入力してから「生成」ボタンを押してください</div>
+        <button class="btn btn-ghost btn-sm copy-btn" onclick="copyListing()">コピー</button>
+      </div>
+      <button class="btn btn-ghost btn-sm" style="margin-top:8px;" onclick="generateListing()">✨ 出品文を生成</button>
+    </details>
+
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="btn btn-ghost" onclick="closeItemModal()">キャンセル</button>
+      <button class="btn btn-primary" onclick="saveItem()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 売却登録モーダル -->
+<div class="modal-overlay" id="sellModal">
+  <div class="modal" style="max-width:380px;">
+    <div class="modal-header">
+      <div class="modal-title">売却登録</div>
+      <button class="modal-close" onclick="closeSellModal()">×</button>
+    </div>
+    <input type="hidden" id="sellItemId">
+    <div style="margin-bottom:12px;">
+      <label class="required">売却価格（円）</label>
+      <input type="number" id="sell_price" placeholder="28000">
+    </div>
+    <div style="margin-bottom:16px;">
+      <label>売却日</label>
+      <input type="date" id="sell_date">
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="btn btn-ghost" onclick="closeSellModal()">キャンセル</button>
+      <button class="btn btn-success" onclick="completeSell()">売却確定</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ── STATE ─────────────────────────────────────────
+let items = [];
+let fees = [];
+let shippings = [];
+let suppliers = [];
+let settings = {};
+let currentFilter = 'all';
+
+// ── INIT ──────────────────────────────────────────
+(async () => {
+  await Promise.all([loadSettings(), loadFees(), loadShippings(), loadSuppliers()]);
+  applyTheme(settings.theme || 'light');
+  await loadItems();
+  renderInventory();
+  renderLedger();
+  renderCalcSelects();
+  renderSettings();
+})();
+
+// ── API HELPERS ───────────────────────────────────
+const api = async (method, path, body) => {
+  const res = await fetch(path, {
+    method, headers: { 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  return res.json();
+};
+const GET  = path => api('GET', path);
+const POST = (path, b) => api('POST', path, b);
+const PUT  = (path, b) => api('PUT', path, b);
+const DEL  = path => api('DELETE', path);
+
+async function loadItems()     { items = await GET('/api/items'); }
+async function loadFees()      { fees = await GET('/api/fees'); }
+async function loadShippings() { shippings = await GET('/api/shippings'); }
+async function loadSuppliers() { suppliers = await GET('/api/suppliers'); }
+async function loadSettings()  { settings = await GET('/api/settings'); }
+
+// ── TABS ──────────────────────────────────────────
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ── THEME ─────────────────────────────────────────
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  document.getElementById('themeToggle').textContent = t === 'dark' ? '☀️' : '🌙';
+  settings.theme = t;
+}
+function setTheme(t) {
+  applyTheme(t);
+  PUT('/api/settings', { theme: t });
+}
+document.getElementById('themeToggle').onclick = () =>
+  setTheme(settings.theme === 'dark' ? 'light' : 'dark');
+
+// ── INVENTORY ─────────────────────────────────────
+function setFilter(el, f) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  currentFilter = f;
+  renderInventory();
+}
+
+function renderInventory() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const alertDays = parseInt(settings.alert_days || '30');
+  const today = new Date();
+
+  const filtered = items.filter(it => {
+    if (currentFilter !== 'all' && it.status !== currentFilter) return false;
+    if (q) return (it.brand + it.name + (it.model_no || '')).toLowerCase().includes(q);
+    return true;
+  });
+
+  const container = document.getElementById('inventoryList');
+  container.innerHTML = '';
+  document.getElementById('inventoryEmpty').style.display = filtered.length === 0 ? '' : 'none';
+
+  for (const it of filtered) {
+    const days    = Math.floor((today - new Date(it.received_at)) / 86400000);
+    const isWarn   = it.status === 'active' && days >= alertDays;
+    const isDanger = it.status === 'active' && days >= alertDays * 2;
+
+    const feeAmt  = it.list_price ? Math.round(it.list_price * (it.fee_rate || 0)) : 0;
+    const shipAmt = it.ship_amount || 0;
+    const profit  = it.list_price ? it.list_price - feeAmt - shipAmt - it.purchase_price : null;
+
+    let badgeClass = 'badge-active', badgeLabel = '出品中';
+    if (isDanger)                  { badgeClass = 'badge-alert'; badgeLabel = '要対応'; }
+    else if (isWarn)               { badgeClass = 'badge-draft'; badgeLabel = '値下げ検討'; }
+    else if (it.status === 'sold') { badgeClass = 'badge-sold';  badgeLabel = '売却済'; }
+    else if (it.status === 'draft'){ badgeClass = 'badge-draft'; badgeLabel = '下書き'; }
+
+    const profitHtml = profit !== null
+      ? `<div style="font-size:13px;font-weight:700;${profit >= 0 ? 'color:var(--success)' : 'color:var(--danger)'}">
+           ${profit >= 0 ? '+' : ''}¥${fmt(profit)}
+         </div>
+         <div style="font-size:11px;color:var(--text2);">
+           ${it.fee_name ? esc(it.fee_name).slice(0, 6) + '…' : '手数料未設定'} · 送料${it.ship_amount ? '¥' + fmt(it.ship_amount) : '未設定'}
+         </div>`
+      : '<div style="font-size:13px;color:var(--text2);">—</div>';
+
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.style.cssText = 'padding:12px 16px;margin-bottom:8px;display:grid;grid-template-columns:auto 1fr auto auto auto;align-items:center;gap:12px;cursor:default;';
+    card.innerHTML = `
+      <span class="badge ${badgeClass}" style="white-space:nowrap;">${badgeLabel}</span>
+      <div style="min-width:0;">
+        <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+          ${esc(it.brand)} ${esc(it.name)}
+        </div>
+        <div style="font-size:11px;color:var(--text2);margin-top:1px;">
+          ${it.model_no ? esc(it.model_no) + ' · ' : ''}仕入 ¥${fmt(it.purchase_price)} · ${esc(it.purchase_from)}
+        </div>
+      </div>
+      <div style="text-align:right;white-space:nowrap;">
+        <div style="font-size:11px;color:var(--text2);">${it.status === 'active' ? '出品 ' + days + '日' : it.received_at}</div>
+        <div style="font-size:13px;font-weight:600;">${it.list_price ? '¥' + fmt(it.list_price) : '—'}</div>
+      </div>
+      <div style="text-align:right;white-space:nowrap;min-width:80px;">
+        <div style="font-size:11px;color:var(--text2);">純利益</div>
+        ${profitHtml}
+      </div>
+      <div style="display:flex;gap:6px;white-space:nowrap;">
+        <button class="btn btn-ghost btn-sm" onclick="openItemModal(${it.id})">編集</button>
+        ${it.status === 'active' ? `<button class="btn btn-success btn-sm" onclick="openSellModal(${it.id})">売却</button>` : ''}
+      </div>
+    `;
+    container.appendChild(card);
+  }
+}
+
+function statusLabel(s) {
+  return { active: '出品中', sold: '売却済', draft: '下書き' }[s] || s;
+}
+
+// ── ITEM MODAL ─────────────────────────────────────
+function populateModalSelects() {
+  const feeEl  = document.getElementById('f_fee_preset_id');
+  const shipEl = document.getElementById('f_shipping_preset_id');
+  feeEl.innerHTML  = '<option value="">── 選択 ──</option>';
+  shipEl.innerHTML = '<option value="">── 選択 ──</option>';
+  fees.forEach(f => {
+    feeEl.innerHTML  += `<option value="${f.id}">${esc(f.name)}（${(f.rate * 100).toFixed(1)}%）</option>`;
+  });
+  shippings.forEach(s => {
+    shipEl.innerHTML += `<option value="${s.id}">${esc(s.name)}（¥${fmt(s.amount)}）</option>`;
+  });
+}
+
+function populateSupplierSelect() {
+  const sel = document.getElementById('f_supplier_id');
+  sel.innerHTML = '<option value="">── 選択 ──</option>';
+  suppliers.forEach(s => {
+    sel.innerHTML += `<option value="${s.id}">${esc(s.name)}</option>`;
+  });
+  sel.innerHTML += '<option value="custom">その他（手入力）</option>';
+}
+
+function fillSupplierInfo() {
+  const id          = document.getElementById('f_supplier_id').value;
+  const customInput = document.getElementById('f_purchase_from');
+  const addrInput   = document.getElementById('f_purchase_from_address');
+  if (id === 'custom') {
+    customInput.style.display = 'block';
+    customInput.value = '';
+    addrInput.value   = '';
+  } else if (id) {
+    const sup = suppliers.find(s => s.id == id);
+    customInput.style.display = 'none';
+    if (sup) { customInput.value = sup.name; addrInput.value = sup.address || ''; }
+  } else {
+    customInput.style.display = 'none';
+    addrInput.value = '';
+  }
+}
+
+function openItemModal(id) {
+  populateModalSelects();
+  populateSupplierSelect();
+  const today = new Date().toISOString().slice(0, 10);
+  if (!id) {
+    document.getElementById('itemModalTitle').textContent = '仕入れ登録';
+    document.getElementById('editItemId').value = '';
+    document.getElementById('f_received_at').value = today;
+    document.getElementById('f_brand').value = '';
+    document.getElementById('f_name').value = '';
+    document.getElementById('f_model_no').value = '';
+    document.getElementById('f_condition').value = '';
+    document.getElementById('f_purchase_price').value = '';
+    document.getElementById('f_supplier_id').value = '';
+    document.getElementById('f_purchase_from').value = '';
+    document.getElementById('f_purchase_from').style.display = 'none';
+    document.getElementById('f_purchase_from_address').value = '';
+    document.getElementById('f_fee_preset_id').value = '';
+    document.getElementById('f_shipping_preset_id').value = '';
+    document.getElementById('f_list_price').value = '';
+    document.getElementById('f_status').value = 'active';
+    document.getElementById('f_memo').value = '';
+    document.getElementById('listingOutput').textContent = '品名・ブランド・状態を入力してから「生成」ボタンを押してください';
+  } else {
+    const it = items.find(i => i.id === id);
+    if (!it) return;
+    document.getElementById('itemModalTitle').textContent = '在庫編集';
+    document.getElementById('editItemId').value = it.id;
+    document.getElementById('f_received_at').value = it.received_at;
+    document.getElementById('f_brand').value = it.brand;
+    document.getElementById('f_name').value = it.name;
+    document.getElementById('f_model_no').value = it.model_no || '';
+    document.getElementById('f_condition').value = it.condition || '';
+    document.getElementById('f_purchase_price').value = it.purchase_price;
+    const matchedSup = suppliers.find(s => s.name === it.purchase_from);
+    if (matchedSup) {
+      document.getElementById('f_supplier_id').value = matchedSup.id;
+      document.getElementById('f_purchase_from').style.display = 'none';
+    } else if (it.purchase_from) {
+      document.getElementById('f_supplier_id').value = 'custom';
+      document.getElementById('f_purchase_from').style.display = 'block';
+    } else {
+      document.getElementById('f_supplier_id').value = '';
+      document.getElementById('f_purchase_from').style.display = 'none';
+    }
+    document.getElementById('f_purchase_from').value = it.purchase_from || '';
+    document.getElementById('f_purchase_from_address').value = it.purchase_from_address || '';
+    document.getElementById('f_fee_preset_id').value = it.fee_preset_id || '';
+    document.getElementById('f_shipping_preset_id').value = it.shipping_preset_id || '';
+    document.getElementById('f_list_price').value = it.list_price || '';
+    document.getElementById('f_status').value = it.status || 'active';
+    document.getElementById('f_memo').value = it.memo || '';
+    document.getElementById('listingOutput').textContent = '「生成」ボタンで出品文を作成できます';
+  }
+  document.getElementById('itemModal').classList.add('open');
+}
+function closeItemModal() { document.getElementById('itemModal').classList.remove('open'); }
+
+async function saveItem() {
+  const id        = document.getElementById('editItemId').value;
+  const supId     = document.getElementById('f_supplier_id').value;
+  const purchase_from = supId === 'custom'
+    ? document.getElementById('f_purchase_from').value.trim()
+    : (suppliers.find(s => s.id == supId)?.name || '');
+  const body = {
+    received_at:           document.getElementById('f_received_at').value,
+    brand:                 document.getElementById('f_brand').value.trim(),
+    name:                  document.getElementById('f_name').value.trim(),
+    model_no:              document.getElementById('f_model_no').value.trim(),
+    condition:             document.getElementById('f_condition').value,
+    purchase_price:        parseInt(document.getElementById('f_purchase_price').value) || 0,
+    purchase_from,
+    purchase_from_address: document.getElementById('f_purchase_from_address').value.trim(),
+    fee_preset_id:         parseInt(document.getElementById('f_fee_preset_id').value) || null,
+    shipping_preset_id:    parseInt(document.getElementById('f_shipping_preset_id').value) || null,
+    list_price:            parseInt(document.getElementById('f_list_price').value) || null,
+    status:                document.getElementById('f_status').value,
+    memo:                  document.getElementById('f_memo').value.trim(),
+  };
+  if (!body.received_at || !body.brand || !body.name || !body.purchase_price || !body.purchase_from) {
+    return toast('必須項目を入力してください', true);
+  }
+  if (id) {
+    await PUT('/api/items/' + id, body);
+  } else {
+    await POST('/api/items', body);
+  }
+  closeItemModal();
+  await loadItems();
+  renderInventory();
+  renderLedger();
+  toast(id ? '更新しました' : '仕入れ登録しました');
+}
+
+// ── SELL MODAL ─────────────────────────────────────
+function openSellModal(id) {
+  document.getElementById('sellItemId').value = id;
+  document.getElementById('sell_price').value = '';
+  document.getElementById('sell_date').value = new Date().toISOString().slice(0, 10);
+  document.getElementById('sellModal').classList.add('open');
+}
+function closeSellModal() { document.getElementById('sellModal').classList.remove('open'); }
+
+async function completeSell() {
+  const id = document.getElementById('sellItemId').value;
+  const sold_price = parseInt(document.getElementById('sell_price').value);
+  const sold_at = document.getElementById('sell_date').value;
+  if (!sold_price) return toast('売却価格を入力してください', true);
+  await POST('/api/items/' + id + '/sell', { sold_price, sold_at });
+  closeSellModal();
+  await loadItems();
+  renderInventory();
+  renderLedger();
+  toast('売却登録しました');
+}
+
+// ── LISTING GENERATION ────────────────────────────
+function generateListing() {
+  const brand = document.getElementById('f_brand').value.trim();
+  const name  = document.getElementById('f_name').value.trim();
+  const cond  = document.getElementById('f_condition').value;
+  const model = document.getElementById('f_model_no').value.trim();
+  const memo  = document.getElementById('f_memo').value.trim();
+  const price = document.getElementById('f_list_price').value;
+
+  if (!brand || !name) {
+    document.getElementById('listingOutput').textContent = 'ブランドと品名を入力してください';
+    return;
+  }
+
+  const condMap = {
+    '未使用': '未使用品です。新品同様のコンディションとなっております。',
+    '未使用に近い': '未使用に近い美品です。ほぼ使用感がなく、大変綺麗な状態です。',
+    '目立った傷や汚れなし': '目立った傷や汚れはなく、全体的に良好な状態です。',
+    'やや傷や汚れあり': 'やや使用感がありますが、まだまだご使用いただけます。',
+    '傷や汚れあり': '使用に伴う傷や汚れが見受けられます。詳細は写真をご確認ください。',
+    '全体的に状態が悪い': '全体的に使用感があります。ご納得の上でご購入ください。',
+  };
+
+  const condText = condMap[cond] || '状態は写真をご確認ください。';
+
+  const text = `【${brand}】${name}${model ? '（' + model + '）' : ''}
+
+◆ ブランド：${brand}
+◆ 商品名　：${name}${model ? '\n◆ 型　　番：' + model : ''}
+◆ 状　　態：${cond || '記載なし'}
+
+${condText}
+${memo ? '\n◆ 備考\n' + memo + '\n' : ''}
+${price ? '◆ 販売価格：¥' + parseInt(price).toLocaleString() + '\n' : ''}
+気になる点はご購入前にお気軽にご質問ください。
+写真に写っているものがすべてです。
+
+#${brand} #ブランド品 #古着 #リサイクル`;
+
+  document.getElementById('listingOutput').textContent = text;
+}
+
+function copyListing() {
+  const text = document.getElementById('listingOutput').textContent;
+  navigator.clipboard.writeText(text).then(() => toast('コピーしました'));
+}
+
+// ── CALCULATOR ────────────────────────────────────
+function renderCalcSelects() {
+  const feeEl  = document.getElementById('calcFeeSelect');
+  const shipEl = document.getElementById('calcShipSelect');
+  feeEl.innerHTML  = '<option value="">── 選択 ──</option>';
+  shipEl.innerHTML = '<option value="">── 選択 ──</option>';
+  fees.forEach(f => {
+    feeEl.innerHTML += `<option value="${f.rate}">${f.name}（${(f.rate * 100).toFixed(1)}%）</option>`;
+  });
+  shippings.forEach(s => {
+    shipEl.innerHTML += `<option value="${s.amount}">${s.name}（¥${fmt(s.amount)}）</option>`;
+  });
+}
+
+function calcBorderline() {
+  const sell = parseFloat(document.getElementById('calcSellPrice').value) || 0;
+  if (!sell) {
+    document.getElementById('calcResultValue').textContent = '—';
+    document.getElementById('calcResultUnit').textContent = '';
+    document.getElementById('calcBreakdown').innerHTML = '<div style="color:var(--text2);text-align:center;padding:12px 0;">販売価格を入力してください</div>';
+    return;
+  }
+
+  const feeSelect  = parseFloat(document.getElementById('calcFeeSelect').value) || 0;
+  const feeCustom  = parseFloat(document.getElementById('calcFeeCustom').value) / 100 || 0;
+  const feeRate    = feeCustom || feeSelect;
+
+  const shipSelect = parseFloat(document.getElementById('calcShipSelect').value) || 0;
+  const shipCustom = parseFloat(document.getElementById('calcShipCustom').value) || 0;
+  const ship       = shipCustom || shipSelect;
+
+  const targetProfit = parseFloat(document.getElementById('calcProfit').value) || 0;
+
+  const feeAmt = Math.round(sell * feeRate);
+  const net    = sell - feeAmt - ship;
+  const border = net - targetProfit;
+
+  document.getElementById('calcResultValue').textContent = border > 0 ? '¥' + fmt(border) : '—';
+  document.getElementById('calcResultUnit').textContent  = border > 0 ? '以下で仕入れると利益確保' : '利益が出ません';
+
+  document.getElementById('calcBreakdown').innerHTML = `
+    <div class="calc-breakdown-row"><span>販売価格</span><span>¥${fmt(sell)}</span></div>
+    <div class="calc-breakdown-row calc-negative"><span>手数料（${feeRate ? (feeRate * 100).toFixed(1) + '%' : '未設定'}）</span><span>−¥${fmt(feeAmt)}</span></div>
+    <div class="calc-breakdown-row calc-negative"><span>送料</span><span>−¥${fmt(ship)}</span></div>
+    <div class="calc-breakdown-row" style="border-top:1px solid var(--border);margin-top:4px;padding-top:4px;font-weight:600;"><span>手元に残る金額</span><span>¥${fmt(net)}</span></div>
+    ${targetProfit ? `<div class="calc-breakdown-row calc-negative"><span>目標利益</span><span>−¥${fmt(targetProfit)}</span></div>` : ''}
+    <div class="calc-breakdown-row" style="color:var(--accent);font-weight:700;font-size:14px;margin-top:4px;"><span>仕入れ上限</span><span>¥${fmt(border > 0 ? border : 0)}</span></div>
+  `;
+}
+
+// ── LEDGER ────────────────────────────────────────
+function renderLedger() {
+  document.getElementById('ledgerLicenseNo').textContent = settings.license_no || '（未設定）';
+  document.getElementById('ledgerOwner').textContent     = settings.owner_name || '（未設定）';
+  document.getElementById('ledgerAddress').textContent   = settings.owner_address || '（未設定）';
+
+  const tbody = document.getElementById('ledgerBody');
+  tbody.innerHTML = '';
+  const all = [...items].sort((a, b) => a.received_at.localeCompare(b.received_at));
+  document.getElementById('ledgerEmpty').style.display = all.length === 0 ? '' : 'none';
+
+  all.forEach((it, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${i + 1}</td>
+      <td>${it.received_at}</td>
+      <td>${esc(it.brand)} ${esc(it.name)}</td>
+      <td>1</td>
+      <td style="font-size:12px;">${esc(it.model_no || '')} ${esc(it.condition || '')}</td>
+      <td>${esc(it.purchase_from)}</td>
+      <td style="font-size:12px;color:var(--text2);">${esc(it.purchase_from_address || '')}</td>
+      <td style="text-align:right;">¥${fmt(it.purchase_price)}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function printLedger() { window.print(); }
+
+// ── SETTINGS ──────────────────────────────────────
+function renderSettings() {
+  document.getElementById('set_license_no').value    = settings.license_no || '';
+  document.getElementById('set_owner_name').value    = settings.owner_name || '';
+  document.getElementById('set_owner_address').value = settings.owner_address || '';
+  document.getElementById('set_alert_days').value    = settings.alert_days || '30';
+  renderSupplierList();
+  renderFeePresets();
+  renderShippingPresets();
+}
+
+function renderSupplierList() {
+  const el = document.getElementById('supplierList');
+  el.innerHTML = suppliers.map(s => `
+    <div class="preset-row">
+      <div class="preset-name">${esc(s.name)}</div>
+      <div class="preset-val" style="font-size:11px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+        ${esc(s.address || '住所未登録')}
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="deleteSupplier(${s.id})">削除</button>
+    </div>
+  `).join('') || '<div style="color:var(--text2);font-size:13px;padding:8px 0;">登録がありません</div>';
+}
+
+async function addSupplier() {
+  const name    = document.getElementById('newSupName').value.trim();
+  const address = document.getElementById('newSupAddress').value.trim();
+  if (!name) return toast('名称を入力してください', true);
+  await POST('/api/suppliers', { name, address });
+  document.getElementById('newSupName').value    = '';
+  document.getElementById('newSupAddress').value = '';
+  await loadSuppliers();
+  renderSupplierList();
+  toast('追加しました');
+}
+
+async function deleteSupplier(id) {
+  if (!confirm('削除しますか？')) return;
+  await DEL('/api/suppliers/' + id);
+  await loadSuppliers();
+  renderSupplierList();
+  toast('削除しました');
+}
+
+async function saveGeneralSettings() {
+  await PUT('/api/settings', {
+    license_no:    document.getElementById('set_license_no').value.trim(),
+    owner_name:    document.getElementById('set_owner_name').value.trim(),
+    owner_address: document.getElementById('set_owner_address').value.trim(),
+    alert_days:    document.getElementById('set_alert_days').value,
+    theme:         settings.theme || 'light',
+  });
+  await loadSettings();
+  renderLedger();
+  toast('設定を保存しました');
+}
+
+function renderFeePresets() {
+  const el = document.getElementById('feePresetList');
+  el.innerHTML = fees.map(f => `
+    <div class="preset-row">
+      <div class="preset-name">${esc(f.name)}</div>
+      <div class="preset-val">${(f.rate * 100).toFixed(1)}%</div>
+      <button class="btn btn-danger btn-sm" onclick="deleteFee(${f.id})">削除</button>
+    </div>
+  `).join('') || '<div style="color:var(--text2);font-size:13px;padding:8px 0;">プリセットがありません</div>';
+}
+
+function renderShippingPresets() {
+  const el = document.getElementById('shippingPresetList');
+  el.innerHTML = shippings.map(s => `
+    <div class="preset-row">
+      <div class="preset-name">${esc(s.name)}</div>
+      <div class="preset-val">¥${fmt(s.amount)}</div>
+      <button class="btn btn-danger btn-sm" onclick="deleteShipping(${s.id})">削除</button>
+    </div>
+  `).join('') || '<div style="color:var(--text2);font-size:13px;padding:8px 0;">プリセットがありません</div>';
+}
+
+async function addFee() {
+  const name = document.getElementById('newFeeName').value.trim();
+  const rate = parseFloat(document.getElementById('newFeeRate').value) / 100;
+  if (!name || isNaN(rate)) return toast('名称と料率を入力してください', true);
+  await POST('/api/fees', { name, rate });
+  document.getElementById('newFeeName').value = '';
+  document.getElementById('newFeeRate').value = '';
+  await loadFees();
+  renderFeePresets();
+  renderCalcSelects();
+  toast('手数料プリセットを追加しました');
+}
+
+async function addShipping() {
+  const name   = document.getElementById('newShipName').value.trim();
+  const amount = parseInt(document.getElementById('newShipAmount').value);
+  if (!name || isNaN(amount)) return toast('名称と金額を入力してください', true);
+  await POST('/api/shippings', { name, amount });
+  document.getElementById('newShipName').value   = '';
+  document.getElementById('newShipAmount').value = '';
+  await loadShippings();
+  renderShippingPresets();
+  renderCalcSelects();
+  toast('送料プリセットを追加しました');
+}
+
+async function deleteFee(id) {
+  if (!confirm('削除しますか？')) return;
+  await DEL('/api/fees/' + id);
+  await loadFees();
+  renderFeePresets();
+  renderCalcSelects();
+  toast('削除しました');
+}
+
+async function deleteShipping(id) {
+  if (!confirm('削除しますか？')) return;
+  await DEL('/api/shippings/' + id);
+  await loadShippings();
+  renderShippingPresets();
+  renderCalcSelects();
+  toast('削除しました');
+}
+
+// ── UTILS ─────────────────────────────────────────
+function esc(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function fmt(n) {
+  return (Math.round(n) || 0).toLocaleString();
+}
+
+let _toastTimer = null;
+function toast(msg, isError = false) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.background = isError ? 'var(--danger)' : 'var(--text)';
+  el.classList.add('show');
+  if (_toastTimer) clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+}
+</script>
+</body>
+</html>
