@@ -78,17 +78,22 @@ a { color: var(--accent); text-decoration: none; }
 #app { display: flex; flex-direction: column; min-height: 100vh; }
 
 header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 24px;
-  height: 72px;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
   position: sticky;
   top: 0;
   z-index: 100;
 }
+
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  height: 48px;
+  border-bottom: 1px solid var(--border);
+}
+
 .logo {
   font-size: 15px; font-weight: 700; letter-spacing: -.3px;
   display: flex; align-items: center; gap: 6px;
@@ -96,46 +101,78 @@ header {
 .logo span { color: var(--accent); }
 
 nav {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
   gap: 0;
-  flex: 1;
-  justify-content: center;
-  max-width: 600px;
+  padding: 8px 12px;
+  background: var(--bg);
 }
+
 .tab-btn {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
-  padding: 10px 0;
-  border-radius: 12px;
-  font-size: 14px;
-  font-weight: 600;
+  justify-content: center;
+  gap: 6px;
+  padding: 14px 8px;
+  border-radius: 14px;
+  border: 2px solid var(--border);
+  background: var(--surface);
   color: var(--text2);
-  border: 2px solid transparent;
-  background: none;
+  font-weight: 600;
   transition: all .15s;
-  flex: 1;
+  margin: 0 4px;
 }
-.tab-icon { font-size: 22px; line-height: 1; }
-.tab-label { font-size: 13px; font-weight: 600; }
-.tab-btn:hover { background: var(--surface2); color: var(--text); }
+.tab-icon { font-size: 28px; line-height: 1; }
+.tab-label { font-size: 13px; font-weight: 700; }
+.tab-btn:hover {
+  background: var(--surface2);
+  color: var(--text);
+  border-color: var(--text2);
+}
 .tab-btn.active {
   background: var(--accent-bg);
   color: var(--accent);
   border-color: var(--accent);
+  border-width: 2px;
 }
 
 .header-right { display: flex; align-items: center; gap: 10px; }
 
-.theme-toggle {
-  width: 32px; height: 32px;
-  border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 16px;
-  transition: background .12s;
+.theme-switch {
+  position: relative;
+  width: 64px;
+  height: 32px;
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6px;
+  transition: background .2s;
 }
-.theme-toggle:hover { background: var(--surface2); }
+.theme-switch-thumb {
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 26px;
+  height: 26px;
+  background: var(--accent);
+  border-radius: 50%;
+  transition: transform .2s;
+  box-shadow: 0 1px 4px rgba(0,0,0,.2);
+}
+[data-theme="dark"] .theme-switch-thumb {
+  transform: translateX(32px);
+}
+.theme-switch-label {
+  font-size: 14px;
+  z-index: 1;
+  pointer-events: none;
+  line-height: 1;
+}
 
 main { flex: 1; padding: 24px 20px; max-width: 1100px; margin: 0 auto; width: 100%; }
 
@@ -323,6 +360,36 @@ tr:hover td { background: var(--surface2); }
   position: absolute; top: 8px; right: 8px;
 }
 
+/* ── BRAND DROPDOWN ─────────────────────────────── */
+.brand-select-wrap {
+  position: relative;
+}
+.brand-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: var(--surface);
+  border: 1.5px solid var(--accent);
+  border-radius: 10px;
+  max-height: 220px;
+  overflow-y: auto;
+  z-index: 500;
+  box-shadow: 0 4px 16px rgba(0,0,0,.12);
+  margin-top: 2px;
+}
+.brand-option {
+  padding: 8px 12px;
+  font-size: 13px;
+  cursor: pointer;
+  color: var(--text);
+  transition: background .1s;
+}
+.brand-option:hover, .brand-option.highlighted {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
 /* ── FORM SECTIONS ───────────────────────────────── */
 .form-section {
   border-radius: 10px;
@@ -356,10 +423,10 @@ tr:hover td { background: var(--surface2); }
 /* ── RESPONSIVE ──────────────────────────────────── */
 @media (max-width: 640px) {
   .form-row-2, .form-row-3, .form-row-4 { grid-template-columns: 1fr; }
-  header { padding: 0 8px; }
-  nav { max-width: unset; }
-  .tab-btn { padding: 8px 0; }
-  .tab-icon { font-size: 18px; }
+  .header-top { padding: 0 12px; }
+  nav { padding: 6px 4px; }
+  .tab-btn { padding: 10px 4px; margin: 0 2px; border-radius: 10px; }
+  .tab-icon { font-size: 22px; }
   .tab-label { font-size: 11px; }
   main { padding: 16px 12px; }
 }
@@ -368,7 +435,16 @@ tr:hover td { background: var(--surface2); }
 <body>
 <div id="app">
   <header>
-    <div class="logo">🏷️ <span>furyo</span>-tool</div>
+    <div class="header-top">
+      <div class="logo">🏷️ <span>furyo</span>-tool</div>
+      <div class="header-right">
+        <div class="theme-switch" id="themeSwitch" onclick="toggleTheme()" title="ライト / ダーク">
+          <div class="theme-switch-thumb" id="themeSwitchThumb"></div>
+          <span class="theme-switch-label left">☀️</span>
+          <span class="theme-switch-label right">🌙</span>
+        </div>
+      </div>
+    </div>
     <nav>
       <button class="tab-btn active" data-tab="inventory">
         <span class="tab-icon">📦</span>
@@ -387,9 +463,6 @@ tr:hover td { background: var(--surface2); }
         <span class="tab-label">設定</span>
       </button>
     </nav>
-    <div class="header-right">
-      <button class="theme-toggle" id="themeToggle" title="テーマ切替">🌙</button>
-    </div>
   </header>
 
   <main>
@@ -642,8 +715,15 @@ tr:hover td { background: var(--surface2); }
         </div>
         <div>
           <label class="required">ブランド</label>
-          <input type="text" id="f_brand" placeholder="例: CHANEL" list="brandSuggest" autocomplete="off">
-          <datalist id="brandSuggest"></datalist>
+          <div class="brand-select-wrap" id="brandSelectWrap">
+            <input type="text" id="f_brand"
+              placeholder="例: CHANEL"
+              autocomplete="off"
+              oninput="filterBrandList(this.value)"
+              onfocus="showBrandList()"
+              onblur="hideBrandListDelayed()">
+            <div class="brand-dropdown" id="brandDropdown" style="display:none;"></div>
+          </div>
         </div>
       </div>
       <div class="form-row form-row-2">
@@ -870,15 +950,50 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
 // ── THEME ─────────────────────────────────────────
 function applyTheme(t) {
   document.documentElement.setAttribute('data-theme', t);
-  document.getElementById('themeToggle').textContent = t === 'dark' ? '☀️' : '🌙';
   settings.theme = t;
 }
 function setTheme(t) {
   applyTheme(t);
   PUT('/api/settings', { theme: t });
 }
-document.getElementById('themeToggle').onclick = () =>
+function toggleTheme() {
   setTheme(settings.theme === 'dark' ? 'light' : 'dark');
+}
+
+// ── BRAND DROPDOWN ────────────────────────────────
+let brandListVisible = false;
+
+function showBrandList() {
+  filterBrandList(document.getElementById('f_brand').value);
+  document.getElementById('brandDropdown').style.display = 'block';
+  brandListVisible = true;
+}
+
+function hideBrandListDelayed() {
+  setTimeout(() => {
+    document.getElementById('brandDropdown').style.display = 'none';
+    brandListVisible = false;
+  }, 150);
+}
+
+function filterBrandList(query) {
+  const dropdown = document.getElementById('brandDropdown');
+  if (!dropdown) return;
+  const q = query.toLowerCase();
+  const filtered = q ? BRANDS.filter(b => b.toLowerCase().includes(q)) : BRANDS;
+  if (filtered.length === 0) {
+    dropdown.innerHTML = `<div class="brand-option" style="color:var(--text2);">候補なし（そのまま入力できます）</div>`;
+    return;
+  }
+  dropdown.innerHTML = filtered.map(b =>
+    `<div class="brand-option" onmousedown="selectBrand('${b.replace(/'/g, "\\'")}')">${esc(b)}</div>`
+  ).join('');
+}
+
+function selectBrand(brand) {
+  document.getElementById('f_brand').value = brand;
+  document.getElementById('brandDropdown').style.display = 'none';
+}
 
 // ── INVENTORY ─────────────────────────────────────
 function setFilter(el, f) {
@@ -964,9 +1079,6 @@ function statusLabel(s) {
 // ── ITEM MODAL ─────────────────────────────────────
 // ── MODAL DATALIST ────────────────────────────────
 function populateDatalist() {
-  const brandDl = document.getElementById('brandSuggest');
-  if (brandDl) brandDl.innerHTML = BRANDS.map(b => `<option value="${b}">`).join('');
-
   const supDl = document.getElementById('supplierSuggest');
   if (supDl) {
     const opts = [];
