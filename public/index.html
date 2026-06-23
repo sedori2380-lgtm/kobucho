@@ -807,9 +807,9 @@ tr:hover td { background: var(--surface2); }
               oninput="onFeeDropdownInput(this.value)"
               onfocus="onFeeDropdownFocus()"
               onblur="hideDropdown('feeDropdown')">
+            <input type="hidden" id="f_fee_preset_id">
             <div class="brand-dropdown" id="feeDropdown" style="display:none;"></div>
           </div>
-          <input type="hidden" id="f_fee_preset_id">
         </div>
         <div>
           <label>送料</label>
@@ -820,9 +820,9 @@ tr:hover td { background: var(--surface2); }
               oninput="onShipDropdownInput(this.value)"
               onfocus="onShipDropdownFocus()"
               onblur="hideDropdown('shipDropdown')">
+            <input type="hidden" id="f_shipping_preset_id">
             <div class="brand-dropdown" id="shipDropdown" style="display:none;"></div>
           </div>
-          <input type="hidden" id="f_shipping_preset_id">
         </div>
       </div>
     </div>
