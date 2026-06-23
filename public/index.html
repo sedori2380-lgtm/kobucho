@@ -913,17 +913,6 @@ let suppliers = [];
 let settings = {};
 let currentFilter = 'all';
 
-// ── INIT ──────────────────────────────────────────
-(async () => {
-  await Promise.all([loadSettings(), loadFees(), loadShippings(), loadSuppliers()]);
-  applyTheme(settings.theme || 'light');
-  await loadItems();
-  renderInventory();
-  renderLedger();
-  renderCalcSelects();
-  renderSettings();
-})();
-
 // ── API HELPERS ───────────────────────────────────
 const api = async (method, path, body) => {
   const res = await fetch(path, {
@@ -1702,6 +1691,21 @@ function toast(msg, isError = false) {
   if (_toastTimer) clearTimeout(_toastTimer);
   _toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
 }
+
+// ── BOOT（全定義の後に実行）──────────────────────
+(async () => {
+  try {
+    await Promise.all([loadSettings(), loadFees(), loadShippings(), loadSuppliers()]);
+    applyTheme(settings.theme || 'light');
+    await loadItems();
+    renderInventory();
+    renderLedger();
+    renderCalcSelects();
+    renderSettings();
+  } catch (e) {
+    console.error('初期化エラー:', e);
+  }
+})();
 </script>
 </body>
 </html>
