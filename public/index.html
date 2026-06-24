@@ -425,6 +425,31 @@ tr:hover td { background: var(--surface2); }
   .tab-label { font-size: 11px; }
   main { padding: 16px 12px; }
 }
+@media print {
+  body > * { display: none !important; }
+  #ledgerPrintArea { display: block !important; }
+  .no-print { display: none !important; }
+}
+#ledgerPrintArea {
+  font-family: 'MS Mincho', 'Yu Mincho', serif;
+  font-size: 11px;
+  color: #000;
+}
+#ledgerPrintArea table {
+  width: 100%;
+  border-collapse: collapse;
+}
+#ledgerPrintArea th, #ledgerPrintArea td {
+  border: 1px solid #000;
+  padding: 4px 6px;
+  vertical-align: top;
+}
+#ledgerPrintArea th {
+  background: #f0f0f0;
+  text-align: center;
+  font-weight: bold;
+  white-space: nowrap;
+}
 </style>
 </head>
 <body>
@@ -561,7 +586,7 @@ tr:hover td { background: var(--surface2); }
           <p style="font-size:13px;color:var(--text2);margin-top:4px;">仕入れ登録と連動して自動記録されます</p>
         </div>
         <div style="display:flex;gap:8px;">
-          <button class="btn btn-ghost" onclick="printLedger()">🖨️ 印刷</button>
+          <button class="btn btn-ghost" onclick="openLedgerPrint()">🖨️ 印刷</button>
           <a class="btn btn-ghost" href="/api/items/export/csv">📥 CSV出力</a>
         </div>
       </div>
@@ -862,6 +887,22 @@ tr:hover td { background: var(--surface2); }
     <div style="display:flex;gap:8px;justify-content:flex-end;">
       <button class="btn btn-ghost" onclick="closeSellModal()">キャンセル</button>
       <button class="btn btn-success" onclick="completeSell()">売却確定</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="ledgerPrintModal">
+  <div class="modal" style="max-width:900px;">
+    <div class="modal-header">
+      <div class="modal-title">古物台帳 印刷プレビュー</div>
+      <button class="modal-close" onclick="closeLedgerPrint()">×</button>
+    </div>
+    <div id="ledgerPrintArea">
+      <!-- JSで生成 -->
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;">
+      <button class="btn btn-ghost" onclick="closeLedgerPrint()">閉じる</button>
+      <button class="btn btn-primary" onclick="window.print()">🖨️ 印刷する</button>
     </div>
   </div>
 </div>
@@ -1465,6 +1506,63 @@ function renderLedger() {
 }
 
 function printLedger() { window.print(); }
+
+function openLedgerPrint() {
+  const area = document.getElementById('ledgerPrintArea');
+  const s = settings;
+  const rows = [...items].sort((a,b) => a.received_at.localeCompare(b.received_at));
+
+  area.innerHTML = `
+    <div style="text-align:center;font-size:14px;font-weight:bold;margin-bottom:8px;">
+      古 物 台 帳（受入）
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:11px;">
+      <div>古物商許可番号：${esc(s.license_no || '　　　　　　　　')}</div>
+      <div>氏名：${esc(s.owner_name || '　　　　　　')}</div>
+      <div>住所：${esc(s.owner_address || '　　　　　　　　　　')}</div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:3%">No.</th>
+          <th style="width:9%">受入年月日</th>
+          <th style="width:6%">区分</th>
+          <th style="width:10%">品目</th>
+          <th style="width:5%">数量</th>
+          <th style="width:18%">特徴（ブランド・型番・状態）</th>
+          <th style="width:12%">取引相手氏名</th>
+          <th style="width:18%">取引相手住所</th>
+          <th style="width:10%">確認方法</th>
+          <th style="width:9%">取得価格</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows.map((it, i) => `
+          <tr>
+            <td style="text-align:center">${i+1}</td>
+            <td>${it.received_at}</td>
+            <td style="text-align:center">買受</td>
+            <td>${esc(it.brand)}</td>
+            <td style="text-align:center">1</td>
+            <td>${esc(it.name)}${it.model_no ? '／' + esc(it.model_no) : ''}${it.condition ? '／' + esc(it.condition) : ''}</td>
+            <td>${esc(it.purchase_from)}</td>
+            <td style="font-size:10px;">${esc(it.purchase_from_address || '')}</td>
+            <td style="font-size:10px;"></td>
+            <td style="text-align:right;">¥${fmt(it.purchase_price)}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+    <div style="margin-top:12px;font-size:10px;color:#666;">
+      ※本台帳は古物営業法施行規則第17条に基づき作成。最終記載日から3年間保存。
+    </div>
+  `;
+  document.getElementById('ledgerPrintModal').classList.add('open');
+}
+
+function closeLedgerPrint() {
+  document.getElementById('ledgerPrintModal').classList.remove('open');
+}
 
 // ── SETTINGS ──────────────────────────────────────
 function renderSettings() {
