@@ -4,18 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>kobucho</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* ── TOKENS ─────────────────────────────────────── */
 :root {
-  --bg: #f7f7f5;
+  --bg: #f8f8f6;
   --surface: #ffffff;
-  --surface2: #f0efe9;
-  --border: #e2e1db;
-  --text: #1a1a18;
-  --text2: #6b6a63;
-  --accent: #2563eb;
-  --accent-hover: #1d4ed8;
-  --accent-bg: #eff6ff;
+  --surface2: #f3f4f6;
+  --border: #e5e7eb;
+  --text: #1a1a1a;
+  --text2: #6b7280;
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-bg: #eef2ff;
   --danger: #dc2626;
   --danger-bg: #fef2f2;
   --success: #16a34a;
@@ -24,27 +25,27 @@
   --warn-bg: #fffbeb;
   --radius: 10px;
   --radius-sm: 6px;
-  --shadow: 0 1px 4px rgba(0,0,0,.07), 0 0 0 1px var(--border);
-  --font: -apple-system, 'Hiragino Sans', 'Yu Gothic', sans-serif;
+  --shadow: 0 1px 3px rgba(0,0,0,.06), 0 0 0 1px var(--border);
+  --font: 'Noto Sans JP', -apple-system, 'Hiragino Sans', sans-serif;
   --mono: 'SF Mono', 'Courier New', monospace;
 }
 [data-theme="dark"] {
-  --bg: #121211;
-  --surface: #1e1e1c;
-  --surface2: #27271f;
-  --border: #333330;
-  --text: #e8e8e4;
+  --bg: #0f0f0f;
+  --surface: #1a1a1a;
+  --surface2: #242424;
+  --border: #2e2e2e;
+  --text: #f0f0ee;
   --text2: #888880;
-  --accent: #3b82f6;
-  --accent-hover: #60a5fa;
-  --accent-bg: #1e2a3a;
+  --accent: #6366f1;
+  --accent-hover: #818cf8;
+  --accent-bg: #1e1b4b;
   --danger: #f87171;
   --danger-bg: #2a1a1a;
   --success: #4ade80;
   --success-bg: #142318;
   --warn: #fbbf24;
   --warn-bg: #2a2010;
-  --shadow: 0 1px 4px rgba(0,0,0,.3), 0 0 0 1px var(--border);
+  --shadow: 0 1px 3px rgba(0,0,0,.3), 0 0 0 1px var(--border);
 }
 
 /* ── RESET ─────────────────────────────────────── */
@@ -95,10 +96,9 @@ header {
 }
 
 .logo {
-  font-size: 15px; font-weight: 700; letter-spacing: -.3px;
-  display: flex; align-items: center; gap: 6px;
+  font-size: 16px; font-weight: 700; letter-spacing: -.3px;
+  color: var(--text);
 }
-.logo span { color: var(--accent); }
 
 nav {
   display: grid;
@@ -135,6 +135,7 @@ nav {
   color: var(--accent);
   border-color: var(--accent);
   border-width: 2px;
+  font-weight: 600;
 }
 
 .header-right { display: flex; align-items: center; gap: 10px; }
@@ -456,7 +457,7 @@ tr:hover td { background: var(--surface2); }
 <div id="app">
   <header>
     <div class="header-top">
-      <div class="logo">🏷️ <span>furyo</span>-tool</div>
+      <div class="logo">kobucho</div>
       <div class="header-right">
         <div class="theme-toggle-wrap">
           <button class="theme-toggle-btn" id="btnLight" onclick="setTheme('light')">☀️ ライト</button>
