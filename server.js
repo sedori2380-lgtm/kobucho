@@ -241,6 +241,6 @@ app.delete('/api/suppliers/:id', (req, res) => {
 // ─────────────────────────────────────────
 
 app.listen(PORT, () => {
-  console.log(`\n🏷️  furyo-tool 起動中`);
+  console.log(`\n🏷️  kobucho 起動中`);
   console.log(`👉 http://localhost:${PORT}\n`);
 });
