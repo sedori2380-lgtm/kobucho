@@ -1060,6 +1060,7 @@ function renderInventory() {
       <div style="display:flex;gap:6px;white-space:nowrap;">
         <button class="btn btn-ghost btn-sm" onclick="openItemModal(${it.id})">編集</button>
         ${it.status === 'active' ? `<button class="btn btn-success btn-sm" onclick="openSellModal(${it.id})">売却</button>` : ''}
+        ${it.status === 'sold' ? `<button class="btn btn-danger btn-sm" onclick="deleteItem(${it.id})">削除</button>` : ''}
       </div>
     `;
     container.appendChild(card);
@@ -1328,6 +1329,15 @@ async function completeSell() {
   renderInventory();
   renderLedger();
   toast('売却登録しました');
+}
+
+async function deleteItem(id) {
+  if (!confirm('この記録を削除しますか？\n※古物台帳から完全に消えます')) return;
+  await DEL('/api/items/' + id);
+  await loadItems();
+  renderInventory();
+  renderLedger();
+  toast('削除しました');
 }
 
 // ── LISTING GENERATION ────────────────────────────
